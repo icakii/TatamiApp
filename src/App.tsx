@@ -16,6 +16,7 @@ import { Attendance } from './pages/admin/Attendance'
 import { HallQr } from './pages/admin/HallQr'
 import { Members } from './pages/admin/Members'
 import { Messages } from './pages/admin/Messages'
+import { ScheduleAdmin } from './pages/admin/ScheduleAdmin'
 import { Register } from './pages/Register'
 import { ClubRules } from './pages/ClubRules'
 import { AdminCompetitions } from './pages/admin/AdminCompetitions'
@@ -74,6 +75,7 @@ function App() {
           <Route path="attendance" element={<Attendance />} />
           <Route path="payments" element={<AdminPayments />} />
           <Route path="messages" element={<Messages />} />
+          <Route path="schedule" element={<ScheduleAdmin />} />
           <Route path="competitions" element={<AdminCompetitions />} />
           <Route path="reservations" element={<Reservations />} />
           <Route path="qr" element={<HallQr />} />

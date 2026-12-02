@@ -322,7 +322,20 @@
     "savePassword": "Save",
     "passwordSaved": "Password changed.",
     "passwordError": "That did not work. Try a longer password.",
-    "addChild": "Add a child"
+    "addChild": "Add a child",
+    "details": {
+      "title": "Child's details",
+      "empty": "Height, weight, kimono size, phones",
+      "edit": "Edit",
+      "saved": "Saved",
+      "height": "Height (cm)",
+      "weight": "Weight (kg)",
+      "gi": "Kimono",
+      "phone": "Phone",
+      "guardianPhone": "Parent's phone",
+      "guardianEmail": "Parent's email",
+      "error": "That did not work. Check height and weight."
+    }
   },
   "admin": {
     "title": "Admin panel",
@@ -345,7 +358,12 @@
       "allBelts": "All belts",
       "allStatuses": "All statuses",
       "contact": "Contact",
-      "guardian": "Parent / guardian"
+      "guardian": "Parent / guardian",
+      "allGroups": "All groups",
+      "noGroup": "No group",
+      "noGroupBanner_one": "{{count}} student has no group (new sign-up). Put them in one.",
+      "noGroupBanner_other": "{{count}} students have no group (new sign-ups). Put them in one.",
+      "show": "Show"
     },
     "nav": {
       "members": "Members",
@@ -355,7 +373,8 @@
       "reservations": "Reservations",
       "qr": "QR check-in",
       "messages": "Messages",
-      "competitions": "Competitions"
+      "competitions": "Competitions",
+      "schedule": "Groups & schedule"
     },
     "payments": {
       "title": "Payments",
@@ -604,6 +623,36 @@
       "hint": "Parents accept these with the tick when they register. A line starting with a number (\"3. Fees\") is a heading. Put in your fees and rules.",
       "reset": "Back to the standard text",
       "save": "Save"
+    },
+    "sched": {
+      "title": "Groups & schedule",
+      "body": "Create your groups and the weekly schedule. Students see their own group's classes.",
+      "groups": "Groups",
+      "addGroup": "New group",
+      "editGroup": "Edit group",
+      "noGroups": "No groups yet.",
+      "groupName": "Group name",
+      "groupHint": "e.g. Beginners 7-10",
+      "studentsCount_one": "{{count}} student",
+      "studentsCount_other": "{{count}} students",
+      "deleteGroup": "Delete group",
+      "deleteGroupConfirm": "Delete this group? Its classes are deleted and its students are left without a group.",
+      "week": "Weekly schedule",
+      "addClass": "New class",
+      "editClass": "Edit class",
+      "group": "Group",
+      "allGroups": "All groups",
+      "classTitle": "Title (optional)",
+      "training": "Training",
+      "day": "Day",
+      "start": "Start",
+      "length": "Minutes",
+      "min": "min",
+      "hall": "Hall",
+      "hallHint": "e.g. Main hall",
+      "deleteClass": "Delete class",
+      "deleteClassConfirm": "Remove this class from the schedule?",
+      "error": "That did not work. Check the fields and try again."
     }
   },
   "offline": {

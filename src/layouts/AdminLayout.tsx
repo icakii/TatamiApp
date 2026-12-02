@@ -22,6 +22,7 @@ export function AdminLayout() {
 
   const tabs = [
     { to: path('/admin'), end: true, label: t('admin.nav.members') },
+    { to: path('/admin/schedule'), end: false, label: t('admin.nav.schedule') },
     { to: path('/admin/attendance'), end: false, label: t('admin.nav.attendance') },
     { to: path('/admin/payments'), end: false, label: t('admin.nav.payments') },
     { to: path('/admin/messages'), end: false, label: t('admin.nav.messages') },

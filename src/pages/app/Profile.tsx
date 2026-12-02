@@ -5,6 +5,7 @@ import { PageHeader, Stagger, StaggerItem } from '../../components/app/ui'
 import { BeltChip } from '../../components/BeltChip'
 import { MemberAvatar } from '../../components/admin/MemberAvatar'
 import { ChangePasswordCard } from '../../components/app/ChangePasswordCard'
+import { ChildDetailsCard } from '../../components/app/ChildDetailsCard'
 import { ClubSwitcher } from '../../components/app/ClubSwitcher'
 import { MyGradesCard } from '../../components/app/MyGradesCard'
 import { MyReservationsCard } from '../../components/app/MyReservationsCard'
@@ -65,6 +66,12 @@ export function Profile() {
         {member && club?.grades_enabled && member.role === 'student' && (
           <StaggerItem>
             <MyGradesCard memberId={member.id} />
+          </StaggerItem>
+        )}
+
+        {member && member.role === 'student' && (
+          <StaggerItem>
+            <ChildDetailsCard key={member.id} member={member} />
           </StaggerItem>
         )}
 

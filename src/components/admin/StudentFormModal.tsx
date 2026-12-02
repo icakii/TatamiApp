@@ -59,6 +59,7 @@ export function StudentFormModal({
     status: member?.status ?? 'active',
     height_cm: member?.height_cm ? String(member.height_cm) : '',
     weight_kg: member?.weight_kg ? String(member.weight_kg) : '',
+    gi_size: member?.gi_size ?? '',
     guardian_first_name: member?.guardian_first_name ?? '',
     guardian_last_name: member?.guardian_last_name ?? '',
     guardian_phone: member?.guardian_phone ?? '',
@@ -105,6 +106,7 @@ export function StudentFormModal({
       status: f.status as AdminMember['status'],
       height_cm: int(f.height_cm),
       weight_kg: int(f.weight_kg),
+      gi_size: text(f.gi_size),
       guardian_first_name: text(f.guardian_first_name),
       guardian_last_name: text(f.guardian_last_name),
       guardian_phone: text(f.guardian_phone),
@@ -222,6 +224,9 @@ export function StudentFormModal({
               </Field>
               <Field label={t('admin.detail.weight')}>
                 <input type="number" min={10} max={200} value={f.weight_kg} onChange={set('weight_kg')} className={fieldClass} />
+              </Field>
+              <Field label={t('profilePage.details.gi')}>
+                <input maxLength={12} value={f.gi_size} onChange={set('gi_size')} placeholder="150" className={fieldClass} />
               </Field>
             </fieldset>
 

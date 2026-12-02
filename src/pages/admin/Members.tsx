@@ -12,6 +12,7 @@ import { Stars } from '../../components/Stars'
 import { useAdminMembers, type AdminMember } from '../../hooks/useAdminMembers'
 import { useBelts } from '../../hooks/useBelts'
 import { useClub } from '../../hooks/useClub'
+import { useGroups } from '../../hooks/useGroups'
 import { useClubGradeAverages } from '../../hooks/useGrades'
 import { beltLabel } from '../../lib/belts'
 
@@ -45,6 +46,9 @@ export function Members() {
   const [search, setSearch] = useState('')
   const [beltFilter, setBeltFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [groupFilter, setGroupFilter] = useState('')
+  const { data: groups } = useGroups(club?.id)
+  const noGroup = (members ?? []).filter((m) => m.role === 'student' && m.status !== 'left' && !m.group_id).length
   const [open, setOpen] = useState<AdminMember | null>(null)
   const [form, setForm] = useState<{ member?: AdminMember } | null>(null)
 
@@ -53,9 +57,10 @@ export function Members() {
       if (search && !m.full_name.toLowerCase().includes(search.toLowerCase())) return false
       if (beltFilter && m.belt?.id !== beltFilter) return false
       if (statusFilter && m.status !== statusFilter) return false
+      if (groupFilter === 'none' ? m.group_id || m.role !== 'student' : groupFilter && m.group_id !== groupFilter) return false
       return true
     })
-  }, [members, search, beltFilter, statusFilter])
+  }, [members, search, beltFilter, statusFilter, groupFilter])
 
   if (!club) return null
 
@@ -88,6 +93,17 @@ export function Members() {
         <StatCard label={t('admin.status.paused')} value={count('paused')} kanji="休" tone="bg-aka" />
       </div>
 
+      {noGroup > 0 && groupFilter !== 'none' && (
+        <button
+          type="button"
+          onClick={() => setGroupFilter('none')}
+          className="mt-5 flex w-full items-center justify-between gap-3 rounded-2xl border border-kin/50 bg-kin/10 px-4 py-3 text-left text-sm text-ink"
+        >
+          <span>{t('admin.members.noGroupBanner', { count: noGroup })}</span>
+          <span className="shrink-0 font-display text-xs uppercase tracking-wide text-aka-text">{t('admin.members.show')} →</span>
+        </button>
+      )}
+
       <div className="mt-5 flex flex-wrap gap-2">
         <input
           value={search}
@@ -100,6 +116,15 @@ export function Members() {
           {belts?.map((b) => (
             <option key={b.id} value={b.id}>
               {beltLabel(b, i18n.resolvedLanguage)}
+            </option>
+          ))}
+        </select>
+        <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} className={fieldClass}>
+          <option value="">{t('admin.members.allGroups')}</option>
+          <option value="none">{t('admin.members.noGroup')}</option>
+          {groups?.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
             </option>
           ))}
         </select>
@@ -116,7 +141,7 @@ export function Members() {
       {isLoading && <p className="p-6 text-center text-muted">...</p>}
 
       <Stagger
-        key={`${search}|${beltFilter}|${statusFilter}`}
+        key={`${search}|${beltFilter}|${statusFilter}|${groupFilter}`}
         className="mt-4 overflow-hidden rounded-2xl border border-ink/10 bg-shiro/95 shadow-[0_16px_32px_-24px_rgba(31,27,22,0.55)]"
       >
         {filtered.map((m) => (
