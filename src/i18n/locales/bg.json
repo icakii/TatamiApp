@@ -708,7 +708,8 @@
     "pickTitle": "Избери клуб",
     "myClubs": "Моите клубове",
     "default": "По подразбиране",
-    "makeDefault": "Направи основен"
+    "makeDefault": "Направи основен",
+    "switchAccount": "Изход · влез с друг профил"
   },
   "footer": {
     "privacy": "Поверителност",

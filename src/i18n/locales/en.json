@@ -708,7 +708,8 @@
     "pickTitle": "Choose a club",
     "myClubs": "My clubs",
     "default": "Default",
-    "makeDefault": "Make default"
+    "makeDefault": "Make default",
+    "switchAccount": "Log out · use another account"
   },
   "footer": {
     "privacy": "Privacy",
