@@ -11,15 +11,15 @@ import { useNextClass } from '../../hooks/useNextClass'
 import { useNotifications } from '../../hooks/useNotifications'
 import { usePayments } from '../../hooks/usePayments'
 
-function landedBefore(clubId: string): boolean {
-  const key = `tatami-admin-landed-${clubId}`
+// Set by "back to the app" in the admin panel; gone when the app is opened
+// again or after a new login, so coaches always start in the panel.
+export const appModeKey = (clubId: string) => `tatami-app-mode-${clubId}`
+function choseAppView(clubId: string): boolean {
   try {
-    if (sessionStorage.getItem(key)) return true
-    sessionStorage.setItem(key, '1')
+    return sessionStorage.getItem(appModeKey(clubId)) === '1'
   } catch {
     return true
   }
-  return false
 }
 
 export function Home() {
@@ -32,10 +32,9 @@ export function Home() {
   const { data: notifications } = useNotifications(member?.id)
   const staff = useStaffMember(club?.id)
 
-  // Coaches land in the admin panel when they open the app (once per visit,
-  // so "back to the app" still works).
+  // Coaches always land in the admin panel, unless they chose the app view.
   if (club && staff.isLoading) return null
-  if (club && staff.data && !landedBefore(club.id)) return <Navigate to={path('/admin')} replace />
+  if (club && staff.data && !choseAppView(club.id)) return <Navigate to={path('/admin')} replace />
 
   if (!member) {
     return <div className="flex min-h-[60vh] items-center justify-center text-muted">...</div>

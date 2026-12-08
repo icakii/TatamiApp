@@ -19,7 +19,6 @@ export function ChildDetailsCard({ member }: { member: Member }) {
   const [f, setF] = useState({
     height: member.height_cm ? String(member.height_cm) : '',
     weight: member.weight_kg ? String(member.weight_kg) : '',
-    gi: member.gi_size ?? '',
     phone: member.phone ?? '',
     guardianPhone: member.guardian_phone ?? '',
     guardianEmail: member.guardian_email ?? '',
@@ -32,7 +31,7 @@ export function ChildDetailsCard({ member }: { member: Member }) {
         p_member_id: member.id,
         p_height_cm: int(f.height),
         p_weight_kg: int(f.weight),
-        p_gi_size: f.gi,
+        p_gi_size: member.gi_size ?? null,
         p_phone: f.phone,
         p_guardian_phone: f.guardianPhone,
         p_guardian_email: f.guardianEmail,
@@ -52,7 +51,7 @@ export function ChildDetailsCard({ member }: { member: Member }) {
     save.mutate()
   }
 
-  const summary = [member.height_cm && `${member.height_cm} см`, member.weight_kg && `${member.weight_kg} кг`, member.gi_size && `${t('profilePage.details.gi')} ${member.gi_size}`]
+  const summary = [member.height_cm && `${member.height_cm} см`, member.weight_kg && `${member.weight_kg} кг`]
     .filter(Boolean)
     .join(' · ')
 
@@ -70,7 +69,7 @@ export function ChildDetailsCard({ member }: { member: Member }) {
       <AnimatePresence initial={false}>
         {open && (
           <motion.form onSubmit={onSubmit} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="mt-4 grid grid-cols-3 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <label>
                 <span className={labelCls}>{t('profilePage.details.height')}</span>
                 <input type="number" inputMode="numeric" min={50} max={230} value={f.height} onChange={set('height')} className={field} />
@@ -78,10 +77,6 @@ export function ChildDetailsCard({ member }: { member: Member }) {
               <label>
                 <span className={labelCls}>{t('profilePage.details.weight')}</span>
                 <input type="number" inputMode="numeric" min={10} max={200} value={f.weight} onChange={set('weight')} className={field} />
-              </label>
-              <label>
-                <span className={labelCls}>{t('profilePage.details.gi')}</span>
-                <input maxLength={12} value={f.gi} onChange={set('gi')} placeholder="150" className={field} />
               </label>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">

@@ -7,6 +7,7 @@ import { useClub } from '../../hooks/useClub'
 import {
   DEFAULT_DISCIPLINES,
   useCompetitionEntries,
+  useSetResult,
   useCompetitions,
   useDeleteCompetition,
   useRemoveEntry,
@@ -66,12 +67,15 @@ export function AdminCompetitions() {
   )
 }
 
+const MEDAL = { gold: '🥇', silver: '🥈', bronze: '🥉' } as const
+
 function CompetitionRow({ c, open, onToggle, onEdit }: { c: Competition; open: boolean; onToggle: () => void; onEdit: () => void }) {
   const { t, i18n } = useTranslation()
   const { data: club } = useClub()
   const { data: entries } = useCompetitionEntries(club?.id, open ? c.id : null)
   const save = useSaveCompetition(club?.id)
   const removeEntry = useRemoveEntry(club?.id)
+  const setResult = useSetResult(c.id)
   const date = new Date(`${c.event_date}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
   const byDiscipline = c.disciplines.map((d) => ({ d, list: (entries ?? []).filter((e) => e.category === d) }))
   const upcoming = c.event_date >= localISODate()
@@ -121,6 +125,7 @@ function CompetitionRow({ c, open, onToggle, onEdit }: { c: Competition; open: b
 
               <div>
                 <p className={labelCls}>{t('admin.comp.signedUp', { count: entries?.length ?? 0 })}</p>
+                {!upcoming && !!entries?.length && <p className="mt-1 text-xs text-muted">{t('admin.comp.medalsHint')}</p>}
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   {byDiscipline.map(({ d, list }) => (
                     <div key={d} className="rounded-xl border border-ink/10 p-3">
@@ -139,6 +144,22 @@ function CompetitionRow({ c, open, onToggle, onEdit }: { c: Competition; open: b
                                 {e.member?.belt ? ` · ${e.member.belt.grade_bg ?? e.member.belt.name_bg}` : ''}
                               </span>
                             </span>
+                            {c.event_date <= localISODate() && (
+                              <span className="flex shrink-0 items-center gap-0.5" role="group" aria-label={t('admin.comp.medal')}>
+                                {(['gold', 'silver', 'bronze'] as const).map((m) => (
+                                  <button
+                                    key={m}
+                                    type="button"
+                                    onClick={() => setResult.mutate({ entryId: e.id, medal: e.medal === m ? null : m })}
+                                    aria-pressed={e.medal === m}
+                                    aria-label={t(`admin.comp.medals.${m}`)}
+                                    className={`grid h-8 w-8 place-items-center rounded-lg text-lg transition ${e.medal === m ? 'bg-kin/25 ring-2 ring-kin' : 'opacity-35 grayscale hover:opacity-80 hover:grayscale-0'}`}
+                                  >
+                                    {MEDAL[m]}
+                                  </button>
+                                ))}
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() => window.confirm(t('admin.comp.removeConfirm', { name: e.member?.full_name ?? '' })) && removeEntry.mutate(e.id)}

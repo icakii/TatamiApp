@@ -147,3 +147,18 @@ export function useRemoveEntry(clubId: string | undefined) {
     },
   })
 }
+
+// After a competition: the coach marks the medal (gold/silver/bronze or none).
+export function useSetResult(competitionId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ entryId, medal }: { entryId: string; medal: 'gold' | 'silver' | 'bronze' | null }) => {
+      const { error } = await supabase.rpc('set_competition_result', { p_entry_id: entryId, p_medal: medal })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['competition-entries', competitionId] })
+      queryClient.invalidateQueries({ queryKey: ['my-competition-entries'] })
+    },
+  })
+}

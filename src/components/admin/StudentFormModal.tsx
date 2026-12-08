@@ -225,9 +225,6 @@ export function StudentFormModal({
               <Field label={t('admin.detail.weight')}>
                 <input type="number" min={10} max={200} value={f.weight_kg} onChange={set('weight_kg')} className={fieldClass} />
               </Field>
-              <Field label={t('profilePage.details.gi')}>
-                <input maxLength={12} value={f.gi_size} onChange={set('gi_size')} placeholder="150" className={fieldClass} />
-              </Field>
             </fieldset>
 
             <fieldset className="grid gap-3 sm:grid-cols-2">

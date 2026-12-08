@@ -41,6 +41,9 @@ export function Login() {
       setError(t('auth.error'))
       return
     }
+    try {
+      for (const k of Object.keys(sessionStorage)) if (k.startsWith('tatami-app-mode-')) sessionStorage.removeItem(k)
+    } catch {}
     navigate(from, { replace: true })
   }
 

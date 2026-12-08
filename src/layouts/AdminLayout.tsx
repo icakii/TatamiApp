@@ -7,6 +7,7 @@ import { LegalLinks } from '../components/LegalLinks'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { useStaffMember } from '../hooks/useMember'
+import { appModeKey } from '../pages/app/Home'
 
 const TATAMI_URL = (import.meta.env.VITE_TATAMI_URL as string | undefined) || 'https://tatamistudio.net'
 
@@ -53,6 +54,11 @@ export function AdminLayout() {
             )}
             <Link
               to={path()}
+              onClick={() => {
+                try {
+                  if (club) sessionStorage.setItem(appModeKey(club.id), '1')
+                } catch {}
+              }}
               className="rounded-full px-3 py-2 text-muted transition-colors hover:text-aka-text"
               aria-label={t('admin.backToApp')}
             >

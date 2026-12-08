@@ -325,7 +325,7 @@
     "addChild": "Add a child",
     "details": {
       "title": "Child's details",
-      "empty": "Height, weight, kimono size, phones",
+      "empty": "Height, weight, phones",
       "edit": "Edit",
       "saved": "Saved",
       "height": "Height (cm)",
@@ -604,7 +604,14 @@
       "addDiscipline": "Add a discipline",
       "openNow": "Students can sign up",
       "delete": "Delete competition",
-      "deleteConfirm": "Delete this competition and its sign-ups?"
+      "deleteConfirm": "Delete this competition and its sign-ups?",
+      "medalsHint": "After the competition: tap the medal next to each student who won one. Tap again to remove it.",
+      "medal": "Medal",
+      "medals": {
+        "gold": "Gold medal",
+        "silver": "Silver medal",
+        "bronze": "Bronze medal"
+      }
     },
     "joinCode": {
       "label": "Registration code",
