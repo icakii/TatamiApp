@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { PageHeader, Stagger, StaggerItem } from '../../components/app/ui'
@@ -12,8 +13,9 @@ import { MyReservationsCard } from '../../components/app/MyReservationsCard'
 import { InstallButton } from '../../components/InstallButton'
 import { LegalLinks } from '../../components/LegalLinks'
 import { useAuth } from '../../hooks/useAuth'
+import { useSetMyPhoto } from '../../hooks/useMyPhoto'
 import { useClub, useClubPath } from '../../hooks/useClub'
-import { useMember, useStaffMember } from '../../hooks/useMember'
+import { useMember, useMyMembers, useStaffMember } from '../../hooks/useMember'
 
 const LANGS = ['bg', 'en'] as const
 
@@ -22,6 +24,11 @@ export function Profile() {
   const { data: club } = useClub()
   const { data: member } = useMember(club?.id)
   const { data: staff } = useStaffMember(club?.id)
+  const { data: mine } = useMyMembers(club?.id)
+  const setPhoto = useSetMyPhoto(club?.id)
+  const photoInput = useRef<HTMLInputElement>(null)
+  // Registered as the student themselves (no parent on any row): no "add a child".
+  const selfStudent = !!mine?.length && mine.every((m) => m.role === 'student' && !m.guardian_email && !m.guardian_phone)
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const path = useClubPath()
@@ -44,7 +51,37 @@ export function Profile() {
                 道
               </span>
               <div className="relative flex items-center gap-4">
-                <MemberAvatar name={member.full_name} photoPath={member.photo_path} className="h-16 w-16 text-xl ring-4 ring-shiro/15" />
+                {/* Tap the circle to set the photo (the student, or the parent for this child). */}
+                <button
+                  type="button"
+                  onClick={() => photoInput.current?.click()}
+                  disabled={setPhoto.isPending}
+                  aria-label={t('profilePage.changePhoto')}
+                  className="relative shrink-0 rounded-full transition-transform active:scale-95 disabled:opacity-60"
+                >
+                  <MemberAvatar name={member.full_name} photoPath={member.photo_path} className="h-16 w-16 text-xl ring-4 ring-shiro/15" />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-aka text-shiro ring-2 ring-ink" aria-hidden="true">
+                    {setPhoto.isPending ? (
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-shiro border-t-transparent" />
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                        <circle cx="12" cy="13" r="3.5" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+                <input
+                  ref={photoInput}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (file) setPhoto.mutate({ memberId: member.id, file })
+                  }}
+                />
                 <div className="min-w-0">
                   <p className="truncate font-display text-xl font-semibold uppercase tracking-wide">
                     {member.full_name}
@@ -52,6 +89,7 @@ export function Profile() {
                   <p className="text-xs uppercase tracking-[0.2em] text-shiro/60">
                     {t(`admin.role.${member.role}`)}
                   </p>
+                  {setPhoto.isError && <p className="mt-1 text-xs text-shiro/80">⚠ {t('profilePage.photoError')}</p>}
                 </div>
               </div>
               {member.belt && (
@@ -120,11 +158,13 @@ export function Profile() {
           </StaggerItem>
         )}
 
-        <StaggerItem>
-          <Link to={path('/add-child')} className={actionClass}>
-            + {t('profilePage.addChild')}
-          </Link>
-        </StaggerItem>
+        {!selfStudent && (
+          <StaggerItem>
+            <Link to={path('/add-child')} className={actionClass}>
+              + {t('profilePage.addChild')}
+            </Link>
+          </StaggerItem>
+        )}
 
         <StaggerItem>
           <ClubSwitcher />

@@ -339,7 +339,9 @@
       "guardianPhone": "Parent's phone",
       "guardianEmail": "Parent's email",
       "error": "That did not work. Check height and weight."
-    }
+    },
+    "changePhoto": "Change photo",
+    "photoError": "The photo did not upload. Try again."
   },
   "admin": {
     "title": "Admin panel",
