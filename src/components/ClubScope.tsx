@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useParams } from 'react-router-dom'
-import { ClubProvider, clubAsset, useClub, type Club } from '../hooks/useClub'
+import { ClubProvider, useClub, type Club } from '../hooks/useClub'
 import { ServicePaused } from '../pages/ServicePaused'
 
 const SLUG = /^[a-z0-9-]{1,40}$/
@@ -13,18 +13,9 @@ function darken(hex: string, amount = 0.14) {
   return `#${[c(16), c(8), c(0)].map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }
 
-function setLink(rel: string, href: string) {
-  let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
-  if (!el) {
-    el = document.createElement('link')
-    el.rel = rel
-    document.head.appendChild(el)
-  }
-  el.href = href
-}
-
-// Paints the page as this club: accent colour, tab title, and the install
-// manifest/icons so "Add to home screen" puts the club's own app there.
+// Paints the page as this club: accent colour and tab title. The installed
+// app is always "Tatami" (one icon for every club): it opens on "/", which
+// takes you into your own club; another club means logging in with its login.
 function useClubHead(club: Club | null | undefined) {
   useEffect(() => {
     if (!club) return
@@ -32,19 +23,10 @@ function useClubHead(club: Club | null | undefined) {
     root.setProperty('--color-aka', club.accent_color)
     root.setProperty('--color-aka-text', darken(club.accent_color))
     document.title = club.name
-    const manifest = new URL(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/club-manifest`)
-    manifest.searchParams.set('slug', club.slug)
-    manifest.searchParams.set('app', window.location.origin)
-    setLink('manifest', manifest.toString())
-    const version = club.logo_path?.includes('?') ? '?' + club.logo_path.split('?')[1] : ''
-    setLink('apple-touch-icon', club.logo_path ? clubAsset(club.id, `apple-touch-icon.png${version}`) : '/icons/apple-touch-icon.png')
-    document.head.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', club.name)
     return () => {
       root.removeProperty('--color-aka')
       root.removeProperty('--color-aka-text')
       document.title = 'Tatami'
-      setLink('manifest', '/manifest.webmanifest')
-      setLink('apple-touch-icon', '/icons/apple-touch-icon.png')
     }
   }, [club])
 }

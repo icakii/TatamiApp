@@ -29,6 +29,10 @@ export default defineConfig({
       manifest: {
         name: 'Tatami',
         short_name: 'Tatami',
+        // One app for every club: it opens on '/', which goes to your own club.
+        id: '/',
+        start_url: '/',
+        scope: '/',
         description: 'Schedule, fees and news from your club',
         theme_color: '#f3ecdd',
         background_color: '#f3ecdd',
