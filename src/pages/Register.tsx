@@ -11,6 +11,7 @@ import { ClubTermsText } from '../components/ClubTerms'
 import { egnBirthDate, isValidEgn } from '../lib/egn'
 import { memberTermsFor } from '../lib/memberTerms'
 import { supabase } from '../lib/supabaseClient'
+import i18n from '../i18n'
 
 type ClubInfo = Pick<Club, 'id' | 'slug' | 'name' | 'logo_path' | 'accent_color' | 'member_terms'>
 
@@ -28,9 +29,12 @@ const primary =
 async function callRegister(body: object) {
   const { data, error } = await supabase.functions.invoke('register-with-code', { body })
   if (error) {
-    const ctx = (error as { context?: Response }).context
-    const msg = ctx ? ((await ctx.json().catch(() => null)) as { error?: string } | null)?.error : null
-    throw new Error(msg ?? error.message)
+    // A server answer carries our own message; a network failure (offline,
+    // blocked) has no response to read.
+    const ctx = (error as { context?: unknown }).context
+    let msg: string | null = null
+    if (ctx instanceof Response) msg = ((await ctx.json().catch(() => null)) as { error?: string } | null)?.error ?? null
+    throw new Error(msg ?? i18n.t('register.error'))
   }
   return data
 }
@@ -68,8 +72,15 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
   const [error, setError] = useState<string | null>(null)
 
   const theClub = adding ? currentClub : club
-  const steps = adding ? [t('register.stepStudents'), t('register.stepTerms')] : [t('register.stepCode'), t('register.stepYou'), t('register.stepStudents'), t('register.stepTerms')]
-  const shownStep = adding ? step - 2 : step
+  // A student registering themselves gives their ЕГН on the "you" step: the
+  // name isn't asked twice and there's no separate "students" step.
+  const self = role === 'student' && !adding
+  const steps = adding
+    ? [t('register.stepStudents'), t('register.stepTerms')]
+    : self
+      ? [t('register.stepCode'), t('register.stepYou'), t('register.stepTerms')]
+      : [t('register.stepCode'), t('register.stepYou'), t('register.stepStudents'), t('register.stepTerms')]
+  const shownStep = adding ? step - 2 : self && step === 3 ? 2 : step
 
   async function checkCode(e: FormEvent) {
     e.preventDefault()
@@ -90,7 +101,14 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
     e.preventDefault()
     setError(null)
     if (account.password.length < 8) return setError(t('register.passwordShort'))
-    if (role === 'student') setKids([{ full_name: account.full_name, egn: kids[0]?.egn ?? '' }])
+    if (role === 'student') {
+      const egn = kids[0]?.egn ?? ''
+      if (!isValidEgn(egn)) return setError(t('register.egnInvalid'))
+      setKids([{ full_name: account.full_name, egn }])
+      return setStep(3)
+    }
+    // Coming back from "student": don't leave your own name as the first child.
+    if (kids.length === 1 && kids[0].full_name === account.full_name) setKids([{ full_name: '', egn: '' }])
     setStep(2)
   }
 
@@ -133,7 +151,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
       <div className="kana-vignette" />
       <div className="relative w-full max-w-md rounded-3xl border border-ink/10 bg-shiro/95 p-6 shadow-[0_30px_60px_-30px_rgba(31,27,22,0.6)] sm:p-7">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => (step > (adding ? 2 : 0) ? setStep(step - 1) : navigate(-1))} className="text-sm text-muted hover:text-ink">
+          <button type="button" onClick={() => (step > (adding ? 2 : 0) ? setStep(self && step === 3 ? 1 : step - 1) : navigate(-1))} className="text-sm text-muted hover:text-ink">
             ← {t('auth.back')}
           </button>
           {theClub ? <ClubLogo club={theClub as Club} className="h-9 w-9 text-xs" /> : <TatamiMark className="h-9 w-9 text-xl" />}
@@ -196,8 +214,25 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                   <input required type="tel" pattern="\+?[0-9 ()-]{6,20}" autoComplete="tel" value={account.phone} onChange={(e) => setAccount((a) => ({ ...a, phone: e.target.value }))} className={field} />
                 </Field>
                 <Field label={t('register.email')}>
-                  <input required type="email" autoComplete="email" value={account.email} onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))} className={field} />
+                  <input required type="email" name="email" autoComplete="username" value={account.email} onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))} className={field} />
                 </Field>
+                {role === 'student' && (
+                  <Field label={t('register.egn')} hint={kids[0]?.egn.length === 10 && !isValidEgn(kids[0].egn) ? t('register.egnInvalid') : undefined}>
+                    <input
+                      required
+                      inputMode="numeric"
+                      value={kids[0]?.egn ?? ''}
+                      onChange={(e) => {
+                        const egn = e.target.value.replace(/D/g, '').slice(0, 10)
+                        setKids((list) => [{ full_name: list[0]?.full_name ?? '', egn }, ...list.slice(1)])
+                      }}
+                      className={`${field} font-mono tracking-wider`}
+                    />
+                    {kids[0]?.egn.length === 10 && isValidEgn(kids[0].egn) && (
+                      <span className="mt-1 block text-xs text-jade">✓ {egnBirthDate(kids[0].egn)?.toLocaleDateString('bg-BG')}</span>
+                    )}
+                  </Field>
+                )}
                 <Field label={t('register.password')}>
                   <input required type="password" minLength={8} autoComplete="new-password" value={account.password} onChange={(e) => setAccount((a) => ({ ...a, password: e.target.value }))} className={field} />
                   <span className="mt-1 block text-xs text-muted">{t('register.passwordHint')}</span>
