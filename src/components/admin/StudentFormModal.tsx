@@ -7,6 +7,7 @@ import { useClub } from '../../hooks/useClub'
 import { useGroups } from '../../hooks/useGroups'
 import { beltLabel } from '../../lib/belts'
 import { egnBirthDate, isValidEgn } from '../../lib/egn'
+import { BirthDateInput, birthDateToDate } from '../BirthDateInput'
 import { birthdayPassword, randomPin, usernamePreview } from '../../lib/login'
 
 const fieldClass =
@@ -23,11 +24,12 @@ function Field({ label, children, wide }: { label: string; children: ReactNode; 
 }
 
 const text = (v: string) => v.trim() || null
+const isoDay = (d: Date | null) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '')
 const int = (v: string) => (v.trim() ? Math.round(Number(v)) : null)
 
 // Add a student, or edit one. The app login is made at the same time with
 // nothing to type: the username is the first name plus the club
-// ("maria.spartak") and the password the birth date from the ЕГН. A brother
+// ("maria.spartak") and the password the date of birth. A brother
 // or sister can share an existing login instead (one login per family).
 export function StudentFormModal({
   clubId,
@@ -49,8 +51,8 @@ export function StudentFormModal({
   const [done, setDone] = useState<string | null>(null)
   const [f, setF] = useState({
     full_name: member?.full_name ?? '',
-    egn: member?.egn ?? '',
-    birth_year: member?.birth_year ? String(member.birth_year) : '',
+    // From an older ЕГН when there's no date of birth yet.
+    birth_date: member?.birth_date ?? (member?.egn && isValidEgn(member.egn) ? isoDay(egnBirthDate(member.egn)) : ''),
     phone: member?.phone ?? '',
     email: member?.email ?? '',
     group_id: member?.group_id ?? '',
@@ -69,8 +71,7 @@ export function StudentFormModal({
   const [withLogin, setWithLogin] = useState(!member)
   const [siblingId, setSiblingId] = useState('')
   const [pin] = useState(randomPin)
-  const withEgn = f.egn.length === 10 && isValidEgn(f.egn)
-  const born = withEgn ? egnBirthDate(f.egn) : null
+  const born = birthDateToDate(f.birth_date)
   const password = born ? birthdayPassword(born) : pin
   const siblings = (allMembers ?? []).filter((m) => m.role === 'student' && m.user_id && m.id !== member?.id)
 
@@ -82,22 +83,13 @@ export function StudentFormModal({
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }))
 
-  function onEgn(value: string) {
-    const egn = value.replace(/\D/g, '').slice(0, 10)
-    const born = egn.length === 10 ? egnBirthDate(egn) : null
-    setF((s) => ({ ...s, egn, birth_year: born && !s.birth_year ? String(born.getFullYear()) : s.birth_year }))
-  }
-
-  const egnBad = f.egn.length > 0 && !isValidEgn(f.egn)
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    if (egnBad) return setError(t('admin.student.egnInvalid'))
     const fields: StudentFields = {
       full_name: f.full_name.trim(),
-      egn: text(f.egn),
-      birth_year: int(f.birth_year),
+      birth_date: f.birth_date || null,
+      birth_year: born ? born.getFullYear() : (member?.birth_year ?? null),
       phone: text(f.phone),
       email: text(f.email),
       group_id: f.group_id || null,
@@ -164,18 +156,8 @@ export function StudentFormModal({
               <Field label={t('admin.student.name')} wide>
                 <input required maxLength={120} value={f.full_name} onChange={set('full_name')} className={fieldClass} />
               </Field>
-              <Field label={t('admin.student.egn')}>
-                <input
-                  inputMode="numeric"
-                  value={f.egn}
-                  onChange={(e) => onEgn(e.target.value)}
-                  className={`${fieldClass} font-mono tracking-wider ${egnBad ? 'border-aka-text' : ''}`}
-                  aria-invalid={egnBad}
-                />
-                {egnBad && <span className="mt-1 block text-xs text-aka-text">{t('admin.student.egnInvalid')}</span>}
-              </Field>
-              <Field label={t('admin.student.birthYear')}>
-                <input type="number" min={1940} max={new Date().getFullYear()} value={f.birth_year} onChange={set('birth_year')} className={fieldClass} />
+              <Field label={t('birthDate.label')} wide>
+                <BirthDateInput value={f.birth_date} onChange={(birth_date) => setF((x) => ({ ...x, birth_date }))} className={fieldClass} />
               </Field>
               <Field label={t('admin.detail.phone')}>
                 <input type="tel" maxLength={40} value={f.phone} onChange={set('phone')} className={fieldClass} />
@@ -302,7 +284,7 @@ export function StudentFormModal({
                             <p className="font-mono text-base tracking-wider text-ink">{password}</p>
                           </div>
                         </div>
-                        <p className="text-xs text-muted">{t(withEgn ? 'admin.student.passFromEgn' : 'admin.student.passRandom')}</p>
+                        <p className="text-xs text-muted">{t(born ? 'admin.student.passFromEgn' : 'admin.student.passRandom')}</p>
                       </>
                     )}
                   </div>

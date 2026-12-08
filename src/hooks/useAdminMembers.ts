@@ -16,6 +16,7 @@ export interface AdminMember {
   group_id: string | null
   monthly_fee_cents: number | null
   birth_year: number | null
+  birth_date: string | null
   height_cm: number | null
   weight_kg: number | null
   gi_size: string | null
@@ -38,7 +39,7 @@ export function useAdminMembers(clubId: string | undefined) {
       const { data, error } = await supabase
         .from('members')
         .select(
-          'id, full_name, email, phone, egn, user_id, login_name, role, status, group_id, monthly_fee_cents, birth_year, height_cm, weight_kg, gi_size, guardian_first_name, guardian_last_name, guardian_phone, guardian_email, photo_path, last_reminder_at, joined_at, belt:belts(id, rank, name_bg, name_en, color_hex, color2_hex, grade_bg, grade_en)',
+          'id, full_name, email, phone, egn, user_id, login_name, role, status, group_id, monthly_fee_cents, birth_year, birth_date, height_cm, weight_kg, gi_size, guardian_first_name, guardian_last_name, guardian_phone, guardian_email, photo_path, last_reminder_at, joined_at, belt:belts(id, rank, name_bg, name_en, color_hex, color2_hex, grade_bg, grade_en)',
         )
         .eq('club_id', clubId as string)
         .order('full_name')
@@ -52,8 +53,9 @@ export function useAdminMembers(clubId: string | undefined) {
 // The editable part of a student, as the forms hold it.
 export interface StudentFields {
   full_name: string
-  egn: string | null
+  egn?: string | null
   birth_year: number | null
+  birth_date?: string | null
   phone: string | null
   email: string | null
   group_id: string | null

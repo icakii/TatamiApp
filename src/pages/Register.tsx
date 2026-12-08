@@ -8,7 +8,7 @@ import { TatamiMark } from '../components/TatamiMark'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, type Club } from '../hooks/useClub'
 import { ClubTermsText } from '../components/ClubTerms'
-import { egnBirthDate, isValidEgn } from '../lib/egn'
+import { BirthDateInput, isValidBirthDate } from '../components/BirthDateInput'
 import { memberTermsFor } from '../lib/memberTerms'
 import { supabase } from '../lib/supabaseClient'
 import i18n from '../i18n'
@@ -17,7 +17,7 @@ type ClubInfo = Pick<Club, 'id' | 'slug' | 'name' | 'logo_path' | 'accent_color'
 
 interface Kid {
   full_name: string
-  egn: string
+  birth_date: string
 }
 
 const field =
@@ -64,7 +64,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
   const [club, setClub] = useState<ClubInfo | null>(null)
   const [role, setRole] = useState<'parent' | 'student'>('parent')
   const [account, setAccount] = useState({ full_name: '', phone: '', email: '', password: '' })
-  const [kids, setKids] = useState<Kid[]>([{ full_name: '', egn: '' }])
+  const [kids, setKids] = useState<Kid[]>([{ full_name: '', birth_date: '' }])
   const [readToEnd, setReadToEnd] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [photos, setPhotos] = useState(false)
@@ -102,22 +102,22 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
     setError(null)
     if (account.password.length < 8) return setError(t('register.passwordShort'))
     if (role === 'student') {
-      const egn = kids[0]?.egn ?? ''
-      if (!isValidEgn(egn)) return setError(t('register.egnInvalid'))
-      setKids([{ full_name: account.full_name, egn }])
+      const birth_date = kids[0]?.birth_date ?? ''
+      if (!isValidBirthDate(birth_date)) return setError(t('birthDate.invalid'))
+      setKids([{ full_name: account.full_name, birth_date }])
       return setStep(3)
     }
     // Coming back from "student": don't leave your own name as the first child.
-    if (kids.length === 1 && kids[0].full_name === account.full_name) setKids([{ full_name: '', egn: '' }])
+    if (kids.length === 1 && kids[0].full_name === account.full_name) setKids([{ full_name: '', birth_date: '' }])
     setStep(2)
   }
 
   function nextFromKids(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const egns = kids.map((k) => k.egn)
-    if (kids.some((k) => !isValidEgn(k.egn))) return setError(t('register.egnInvalid'))
-    if (new Set(egns).size !== egns.length) return setError(t('register.egnTwice'))
+    if (kids.some((k) => !isValidBirthDate(k.birth_date))) return setError(t('birthDate.invalid'))
+    const keys = kids.map((k) => `${k.full_name.trim().toLowerCase()}|${k.birth_date}`)
+    if (new Set(keys).size !== keys.length) return setError(t('birthDate.twice'))
     setStep(3)
   }
 
@@ -125,7 +125,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
     setError(null)
     setBusy(true)
     try {
-      const students = kids.map((k) => ({ full_name: k.full_name.trim(), egn: k.egn }))
+      const students = kids.map((k) => ({ full_name: k.full_name.trim(), birth_date: k.birth_date }))
       if (adding) {
         await callRegister({ club_id: currentClub?.id, role: 'parent', students, accepted, photo_consent: photos })
         navigate(`/${currentClub?.slug}/profile`, { replace: true })
@@ -217,20 +217,12 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                   <input required type="email" name="email" autoComplete="username" value={account.email} onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))} className={field} />
                 </Field>
                 {role === 'student' && (
-                  <Field label={t('register.egn')} hint={kids[0]?.egn.length === 10 && !isValidEgn(kids[0].egn) ? t('register.egnInvalid') : undefined}>
-                    <input
-                      required
-                      inputMode="numeric"
-                      value={kids[0]?.egn ?? ''}
-                      onChange={(e) => {
-                        const egn = e.target.value.replace(/\D/g, '').slice(0, 10)
-                        setKids((list) => [{ full_name: list[0]?.full_name ?? '', egn }, ...list.slice(1)])
-                      }}
-                      className={`${field} font-mono tracking-wider`}
+                  <Field label={t('birthDate.label')}>
+                    <BirthDateInput
+                      value={kids[0]?.birth_date ?? ''}
+                      onChange={(birth_date) => setKids((list) => [{ full_name: list[0]?.full_name ?? '', birth_date }, ...list.slice(1)])}
+                      className={field}
                     />
-                    {kids[0]?.egn.length === 10 && isValidEgn(kids[0].egn) && (
-                      <span className="mt-1 block text-xs text-jade">✓ {egnBirthDate(kids[0].egn)?.toLocaleDateString('bg-BG')}</span>
-                    )}
                   </Field>
                 )}
                 <Field label={t('register.password')}>
@@ -244,8 +236,6 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
             {step === 2 && (
               <form onSubmit={nextFromKids} className="mt-5 space-y-4">
                 {kids.map((k, i) => {
-                  const bad = k.egn.length === 10 && !isValidEgn(k.egn)
-                  const born = k.egn.length === 10 && !bad ? egnBirthDate(k.egn) : null
                   return (
                     <motion.div key={i} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3 rounded-2xl border border-ink/10 p-4">
                       <div className="flex items-center justify-between">
@@ -261,16 +251,12 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                       <Field label={t('register.studentName')}>
                         <input required minLength={3} maxLength={120} value={k.full_name} onChange={(e) => setKids((list) => list.map((x, j) => (j === i ? { ...x, full_name: e.target.value } : x)))} className={field} />
                       </Field>
-                      <Field label={t('register.egn')} hint={bad ? t('register.egnInvalid') : undefined}>
-                        <input
-                          required
-                          inputMode="numeric"
-                          value={k.egn}
-                          onChange={(e) => setKids((list) => list.map((x, j) => (j === i ? { ...x, egn: e.target.value.replace(/\D/g, '').slice(0, 10) } : x)))}
-                          className={`${field} font-mono tracking-wider ${bad ? 'border-aka-text' : ''}`}
-                          aria-invalid={bad}
+                      <Field label={t('birthDate.label')}>
+                        <BirthDateInput
+                          value={k.birth_date}
+                          onChange={(birth_date) => setKids((list) => list.map((x, j) => (j === i ? { ...x, birth_date } : x)))}
+                          className={field}
                         />
-                        {born && <span className="mt-1 block text-xs text-jade">✓ {born.toLocaleDateString('bg-BG')}</span>}
                       </Field>
                     </motion.div>
                   )
@@ -278,7 +264,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                 {(role === 'parent' || adding) && kids.length < 6 && (
                   <button
                     type="button"
-                    onClick={() => setKids((list) => [...list, { full_name: '', egn: '' }])}
+                    onClick={() => setKids((list) => [...list, { full_name: '', birth_date: '' }])}
                     className="flex min-h-12 w-full items-center justify-center rounded-2xl border border-dashed border-aka/40 font-display text-xs uppercase tracking-wide text-aka-text hover:bg-aka/5"
                   >
                     + {t('register.addChild')}
