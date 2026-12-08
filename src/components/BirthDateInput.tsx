@@ -28,7 +28,7 @@ export function BirthDateInput({ value, onChange, className }: { value: string; 
   }
 
   return (
-    <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+    <div className="grid grid-cols-[1fr_1.5fr_1.35fr] gap-2 [&_select]:px-2">
       <select aria-label={t('birthDate.day')} value={parts.d} onChange={(e) => set('d', e.target.value)} className={className}>
         <option value="">{t('birthDate.day')}</option>
         {Array.from({ length: 31 }, (_, i) => (
