@@ -223,7 +223,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                       inputMode="numeric"
                       value={kids[0]?.egn ?? ''}
                       onChange={(e) => {
-                        const egn = e.target.value.replace(/D/g, '').slice(0, 10)
+                        const egn = e.target.value.replace(/\D/g, '').slice(0, 10)
                         setKids((list) => [{ full_name: list[0]?.full_name ?? '', egn }, ...list.slice(1)])
                       }}
                       className={`${field} font-mono tracking-wider`}
