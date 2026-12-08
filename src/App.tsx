@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AdminRoute } from './components/AdminRoute'
 import { ClubScope } from './components/ClubScope'
 import { MemberGate, ProtectedRoute } from './components/ProtectedRoute'
@@ -31,6 +31,14 @@ import { Schedule } from './pages/app/Schedule'
 // app.tatamistudio.net: one app for every club. "/" picks your club, then
 // everything lives under /<slug>. Fixed paths (login, legal) rank above the
 // :slug route, so those words can't be club slugs (the Hub enforces it).
+// One login for every club: app.tatamistudio.net/login. Old /<club>/login
+// links (bookmarks, the club sites) land there too; after signing in you go
+// to your own club.
+function ToSharedLogin() {
+  const location = useLocation()
+  return <Navigate to="/login" state={location.state} replace />
+}
+
 function App() {
   const member = (el: React.ReactNode) => (
     <ProtectedRoute>
@@ -49,7 +57,7 @@ function App() {
       <Route path="/terms" element={<Terms />} />
 
       <Route path="/:slug" element={<ClubScope />}>
-        <Route path="login" element={<Login />} />
+        <Route path="login" element={<ToSharedLogin />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="rules" element={<ClubRules />} />

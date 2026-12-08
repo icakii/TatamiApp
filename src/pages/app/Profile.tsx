@@ -140,7 +140,7 @@ export function Profile() {
             onClick={async () => {
               // Leave the protected page first; signing out while still on it
               // would make the login send you back here afterwards.
-              navigate(path('/login'), { replace: true })
+              navigate('/login', { replace: true })
               await signOut()
             }}
             className="min-h-12 w-full rounded-2xl bg-aka px-4 font-display text-sm uppercase tracking-wide text-shiro shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--color-aka)_90%,transparent)] transition-transform active:scale-[0.98]"

@@ -134,7 +134,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
       }
       const res = await callRegister({ code, role, account: { ...account, email: account.email.trim() }, students, accepted, photo_consent: photos })
       const { error: signInError } = await signIn(account.email.trim(), account.password)
-      navigate(signInError ? `/${res.club.slug}/login` : `/${res.club.slug}`, { replace: true })
+      navigate(signInError ? '/login' : `/${res.club.slug}`, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('register.error'))
     } finally {

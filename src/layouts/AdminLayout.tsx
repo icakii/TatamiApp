@@ -70,7 +70,7 @@ export function AdminLayout() {
               onClick={async () => {
                 // Leave the protected page first; signing out while still on it
                 // would make the login send you back here afterwards.
-                navigate(path('/login'), { replace: true })
+                navigate('/login', { replace: true })
                 await signOut()
               }}
               className="rounded-full border border-aka/30 px-3 py-2 text-aka-text transition-colors hover:bg-aka hover:text-shiro"

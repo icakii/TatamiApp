@@ -2,24 +2,23 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { useClub, useClubSlug, useMyClubs } from '../hooks/useClub'
+import { useClub, useMyClubs } from '../hooks/useClub'
 import { useMember } from '../hooks/useMember'
 import { ClubLogo } from './ClubLogo'
 import { LegalGate } from './LegalGate'
 import { SwitchAccountButton } from './SwitchAccountButton'
 
-// Signed in, or off to the login (the club's own, branded one when inside a
-// club), coming back here afterwards.
+// Signed in, or off to the shared login (app.tatamistudio.net/login),
+// coming back here afterwards.
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth()
   const location = useLocation()
-  const slug = useClubSlug()
 
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center text-muted">...</div>
   }
   if (!session) {
-    return <Navigate to={slug ? `/${slug}/login` : '/login'} state={{ from: location.pathname }} replace />
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
   return <>{children}</>
 }

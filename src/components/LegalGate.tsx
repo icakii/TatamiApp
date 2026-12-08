@@ -112,7 +112,7 @@ export function LegalGate({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={async () => {
-            navigate(path('/login'), { replace: true })
+            navigate('/login', { replace: true })
             await signOut()
           }}
           className="mt-3 w-full text-center text-sm text-muted hover:text-aka-text"
