@@ -268,7 +268,11 @@
     "signUp": "Sign up",
     "pickDiscipline": "Pick a discipline",
     "signedUp": "Signed up for:",
-    "withdraw": "Withdraw"
+    "withdraw": "Withdraw",
+    "yourMedal": "Your medal:",
+    "addDiscipline": "+ Another discipline",
+    "pickDisciplines": "Pick disciplines (several is fine)",
+    "done": "Done"
   },
   "studentHome": {
     "greeting": "Hi, {{name}}",

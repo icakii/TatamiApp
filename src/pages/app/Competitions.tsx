@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Card, Eyebrow, PageHeader, Stagger, StaggerItem } from '../../components/app/ui'
 import { useClub, useClubPath } from '../../hooks/useClub'
-import { useCompetitions, useMyCompetitionEntries, useRemoveEntry, useSignUp, type Competition, type MyCompetitionEntry } from '../../hooks/useCompetitions'
+import { useCompetitions, useMyCompetitionEntries, useRemoveEntry, useSetResult, useSignUp, type Competition, type MyCompetitionEntry } from '../../hooks/useCompetitions'
 import { useMember, useStaffMember } from '../../hooks/useMember'
 import { localISODate, shortMonth } from '../../lib/date'
 
@@ -39,7 +39,7 @@ export function Competitions() {
   const upcoming = (competitions ?? [])
     .filter((c) => c.event_date >= todayISO)
     .sort((a, b) => (a.event_date < b.event_date ? -1 : 1))
-  const myEntryFor = (id: string) => (myEntries ?? []).find((e) => e.competition_id === id)
+  const myEntriesFor = (id: string) => (myEntries ?? []).filter((e) => e.competition_id === id)
   const pastResults = (myEntries ?? [])
     .filter((e) => e.competition.event_date < todayISO)
     .sort((a, b) => (a.competition.event_date < b.competition.event_date ? 1 : -1))
@@ -110,7 +110,7 @@ export function Competitions() {
         ) : (
           upcoming.map((c) => (
             <StaggerItem key={c.id}>
-              <UpcomingCard c={c} entry={myEntryFor(c.id)} memberId={member?.id} clubId={club?.id} date={dateParts(c.event_date)} />
+              <UpcomingCard c={c} entries={myEntriesFor(c.id)} memberId={member?.id} clubId={club?.id} date={dateParts(c.event_date)} />
             </StaggerItem>
           ))
         )}
@@ -142,6 +142,7 @@ export function Competitions() {
                   {dateParts(entry.competition.event_date).full}
                   {entry.category ? ` — ${entry.category}` : ''}
                 </p>
+                <OwnMedal entry={entry} />
                 {entry.placement && (
                   <p
                     className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -160,17 +161,42 @@ export function Competitions() {
   )
 }
 
+// After the competition: the student (or parent) marks their own medal in
+// that discipline. Tap again to take it back.
+function OwnMedal({ entry }: { entry: MyCompetitionEntry }) {
+  const { t } = useTranslation()
+  const setResult = useSetResult(entry.competition_id)
+  return (
+    <div className="mt-3 flex items-center gap-2">
+      <span className={`text-xs ${entry.medal ? 'text-shiro/80' : 'text-muted'}`}>{t('competitions.yourMedal')}</span>
+      {(['gold', 'silver', 'bronze'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          disabled={setResult.isPending}
+          onClick={() => setResult.mutate({ entryId: entry.id, medal: entry.medal === m ? null : m })}
+          aria-pressed={entry.medal === m}
+          aria-label={t(`admin.comp.medals.${m}`)}
+          className={`grid h-9 w-9 place-items-center rounded-lg text-xl transition ${entry.medal === m ? 'bg-shiro/25 ring-2 ring-shiro' : 'opacity-40 grayscale hover:opacity-90 hover:grayscale-0'}`}
+        >
+          {MEDAL_EMOJI[m]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 // An upcoming competition: when, where, the coach's notes and, while the
-// coach has sign-ups open, a one-tap sign-up in one discipline.
+// coach has sign-ups open, sign-up in one or more disciplines.
 function UpcomingCard({
   c,
-  entry,
+  entries,
   memberId,
   clubId,
   date,
 }: {
   c: Competition
-  entry: MyCompetitionEntry | undefined
+  entries: MyCompetitionEntry[]
   memberId: string | undefined
   clubId: string | undefined
   date: { day: number; month: string; full: string }
@@ -179,9 +205,11 @@ function UpcomingCard({
   const signUp = useSignUp(clubId, memberId)
   const withdraw = useRemoveEntry(clubId)
   const [picking, setPicking] = useState(false)
+  const chosen = new Set(entries.map((e) => e.category))
+  const remaining = c.disciplines.filter((d) => !chosen.has(d))
 
   return (
-    <Card className={entry ? 'border-aka/40' : ''}>
+    <Card className={entries.length ? 'border-aka/40' : ''}>
       <div className="flex items-center gap-4">
         <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-ai text-shiro">
           <span className="font-display text-xl font-bold leading-none">{date.day}</span>
@@ -194,59 +222,64 @@ function UpcomingCard({
             {c.location}
           </p>
         </div>
-        {entry && <span className="text-lg">🏆</span>}
+        {entries.length > 0 && <span className="text-lg">🏆</span>}
       </div>
       {c.notes && <p className="mt-3 whitespace-pre-line text-sm text-muted">{c.notes}</p>}
 
-      {entry ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-aka/10 px-3 py-2">
-          <p className="text-sm text-ink">
-            {t('competitions.signedUp')} <b>{entry.category}</b>
-          </p>
-          {c.registration_open && !entry.placement && (
-            <button type="button" onClick={() => withdraw.mutate(entry.id)} disabled={withdraw.isPending} className="shrink-0 text-xs text-muted underline hover:text-aka-text">
-              {t('competitions.withdraw')}
-            </button>
-          )}
+      {entries.length > 0 && (
+        <div className="mt-3 space-y-2">
+          {entries.map((entry) => (
+            <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl bg-aka/10 px-3 py-2">
+              <p className="text-sm text-ink">
+                {t('competitions.signedUp')} <b>{entry.category}</b>
+              </p>
+              {c.registration_open && !entry.placement && (
+                <button type="button" onClick={() => withdraw.mutate(entry.id)} disabled={withdraw.isPending} className="shrink-0 text-xs text-muted underline hover:text-aka-text">
+                  {t('competitions.withdraw')}
+                </button>
+              )}
+            </div>
+          ))}
         </div>
-      ) : (
-        c.registration_open &&
-        memberId && (
-          <>
-            {!picking ? (
-              <button
-                type="button"
-                onClick={() => setPicking(true)}
-                className="mt-3 min-h-11 w-full rounded-xl bg-aka font-display text-sm uppercase tracking-wide text-shiro shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--color-aka)_90%,transparent)]"
-              >
-                {t('competitions.signUp')}
-              </button>
-            ) : (
-              <AnimatePresence>
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{t('competitions.pickDiscipline')}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {c.disciplines.map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        disabled={signUp.isPending}
-                        onClick={() => signUp.mutate({ competitionId: c.id, discipline: d }, { onSuccess: () => setPicking(false) })}
-                        className="min-h-11 rounded-xl border border-ink/15 px-2 font-display text-xs uppercase tracking-wide text-ink transition-colors hover:border-aka-text hover:text-aka-text disabled:opacity-50"
-                      >
-                        {d}
-                      </button>
-                    ))}
-                  </div>
-                  {signUp.error && <p className="mt-2 text-xs text-aka-text">{t('competitions.error')}</p>}
-                  <button type="button" onClick={() => setPicking(false)} className="mt-2 w-full text-center text-xs text-muted">
-                    {t('admin.edit.cancel')}
-                  </button>
-                </motion.div>
-              </AnimatePresence>
-            )}
-          </>
-        )
+      )}
+
+      {c.registration_open && memberId && remaining.length > 0 && (
+        <>
+          {!picking ? (
+            <button
+              type="button"
+              onClick={() => setPicking(true)}
+              className={`mt-3 min-h-11 w-full rounded-xl font-display text-sm uppercase tracking-wide ${
+                entries.length ? 'border border-ink/15 text-ink' : 'bg-aka text-shiro shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--color-aka)_90%,transparent)]'
+              }`}
+            >
+              {entries.length ? t('competitions.addDiscipline') : t('competitions.signUp')}
+            </button>
+          ) : (
+            <AnimatePresence>
+              <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{t('competitions.pickDisciplines')}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {remaining.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      disabled={signUp.isPending}
+                      onClick={() => signUp.mutate({ competitionId: c.id, discipline: d })}
+                      className="min-h-11 rounded-xl border border-ink/15 px-2 font-display text-xs uppercase tracking-wide text-ink transition-colors hover:border-aka-text hover:text-aka-text disabled:opacity-50"
+                    >
+                      + {d}
+                    </button>
+                  ))}
+                </div>
+                {signUp.error && <p className="mt-2 text-xs text-aka-text">{t('competitions.error')}</p>}
+                <button type="button" onClick={() => setPicking(false)} className="mt-2 w-full text-center text-xs text-muted">
+                  {t('competitions.done')}
+                </button>
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </>
       )}
     </Card>
   )

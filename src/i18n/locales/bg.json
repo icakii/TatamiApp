@@ -268,7 +268,11 @@
     "signUp": "Запиши се",
     "pickDiscipline": "Избери дисциплина",
     "signedUp": "Записан в:",
-    "withdraw": "Отпиши се"
+    "withdraw": "Отпиши се",
+    "yourMedal": "Твоят медал:",
+    "addDiscipline": "+ Още дисциплина",
+    "pickDisciplines": "Избери дисциплини (може няколко)",
+    "done": "Готово"
   },
   "studentHome": {
     "greeting": "Здравей, {{name}}",
