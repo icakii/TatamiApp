@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type { AdminMember } from '../../hooks/useAdminMembers'
 import { useAddGrade, useDeleteGrade, useMemberGrades } from '../../hooks/useGrades'
 import { beltLabel } from '../../lib/belts'
-import { maskEgn } from '../../lib/egn'
 import { Stars } from '../Stars'
 import { MemberAvatar } from './MemberAvatar'
 
@@ -42,7 +41,6 @@ export function MemberDetailModal({
   const [stars, setStars] = useState(0)
   const [note, setNote] = useState('')
   const [error, setError] = useState(false)
-  const [showEgn, setShowEgn] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -121,16 +119,7 @@ export function MemberDetailModal({
           </div>
         </div>
         <div className="mt-4 grid gap-3 rounded-2xl border border-ink/10 p-4 text-sm sm:grid-cols-2">
-          <div className="min-w-0">
-            <p className={labelClass}>{t('admin.student.egn')}</p>
-            {member.egn ? (
-              <button type="button" onClick={() => setShowEgn((v) => !v)} className="font-mono tracking-wider text-ink" aria-label={t('admin.student.showEgn')}>
-                {showEgn ? member.egn : maskEgn(member.egn)}
-              </button>
-            ) : (
-              <p className="text-ink">-</p>
-            )}
-          </div>
+          <Field label={t('admin.student.birthDate')} value={member.birth_date ? member.birth_date.split('-').reverse().join('.') : null} />
           <div className="min-w-0">
             <p className={labelClass}>{t('admin.student.appLogin')}</p>
             <p className="truncate font-mono text-ink">{member.user_id ? (member.login_name ?? t('admin.student.hasLogin')) : t('admin.student.noLogin')}</p>

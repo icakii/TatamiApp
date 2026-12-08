@@ -9,6 +9,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useClub, type Club } from '../hooks/useClub'
 import { ClubTermsText } from '../components/ClubTerms'
 import { BirthDateInput, isValidBirthDate } from '../components/BirthDateInput'
+import { PhoneInput, isValidPhone } from '../components/PhoneInput'
 import { memberTermsFor } from '../lib/memberTerms'
 import { supabase } from '../lib/supabaseClient'
 import i18n from '../i18n'
@@ -100,6 +101,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
   function nextFromYou(e: FormEvent) {
     e.preventDefault()
     setError(null)
+    if (!isValidPhone(account.phone)) return setError(t('register.phoneInvalid'))
     if (account.password.length < 8) return setError(t('register.passwordShort'))
     if (role === 'student') {
       const birth_date = kids[0]?.birth_date ?? ''
@@ -211,7 +213,7 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                   <input required minLength={3} maxLength={120} autoComplete="name" value={account.full_name} onChange={(e) => setAccount((a) => ({ ...a, full_name: e.target.value }))} className={field} />
                 </Field>
                 <Field label={t('register.phone')}>
-                  <input required type="tel" pattern="\+?[0-9 ()-]{6,20}" autoComplete="tel" value={account.phone} onChange={(e) => setAccount((a) => ({ ...a, phone: e.target.value }))} className={field} />
+                  <PhoneInput value={account.phone} onChange={(phone) => setAccount((a) => ({ ...a, phone }))} className={field} invalidMessage={t('register.phoneInvalid')} />
                 </Field>
                 <Field label={t('register.email')}>
                   <input required type="email" name="email" autoComplete="username" value={account.email} onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))} className={field} />
