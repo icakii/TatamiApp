@@ -9,7 +9,7 @@ import { StudentFormModal } from '../../components/admin/StudentFormModal'
 import { Pill, StatCard } from '../../components/admin/ui'
 import { PageHeader, Stagger, StaggerItem } from '../../components/app/ui'
 import { Stars } from '../../components/Stars'
-import { useAdminMembers, type AdminMember } from '../../hooks/useAdminMembers'
+import { useAdminMembers, useSetMemberGroup, type AdminMember } from '../../hooks/useAdminMembers'
 import { useBelts } from '../../hooks/useBelts'
 import { useClub } from '../../hooks/useClub'
 import { useGroups } from '../../hooks/useGroups'
@@ -25,6 +25,13 @@ const STATUS_TONE: Record<AdminMember['status'], 'jade' | 'kin' | 'aka' | 'muted
   left: 'muted',
 }
 
+const STATUS_DOT: Record<AdminMember['status'], string> = {
+  active: 'bg-jade',
+  trial: 'bg-kin',
+  paused: 'bg-aka',
+  left: 'bg-muted',
+}
+
 const ROLE_AVATAR: Record<AdminMember['role'], string> = {
   owner: 'bg-ink',
   coach: 'bg-ai',
@@ -34,8 +41,8 @@ const ROLE_AVATAR: Record<AdminMember['role'], string> = {
 const fieldClass =
   'min-h-11 rounded-xl border border-ink/15 bg-shiro/95 px-3 text-ink outline-none transition-colors focus:border-aka-text'
 
-// Compact roster: one tidy row per person. Contacts, parent, ЕГН and grades
-// open in the profile sheet; coaches add and edit students from here.
+// Compact roster: one tidy row per person, with the group picked right on
+// the row. Contacts, parent, birth date and grades open in the profile sheet.
 export function Members() {
   const { t, i18n } = useTranslation()
   const { data: club } = useClub()
@@ -48,6 +55,7 @@ export function Members() {
   const [statusFilter, setStatusFilter] = useState('')
   const [groupFilter, setGroupFilter] = useState('')
   const { data: groups } = useGroups(club?.id)
+  const setGroup = useSetMemberGroup(club?.id)
   const noGroup = (members ?? []).filter((m) => m.role === 'student' && m.status !== 'left' && !m.group_id).length
   const [open, setOpen] = useState<AdminMember | null>(null)
   const [form, setForm] = useState<{ member?: AdminMember } | null>(null)
@@ -146,14 +154,18 @@ export function Members() {
       >
         {filtered.map((m) => (
           <StaggerItem key={m.id}>
+            <div className="flex items-center gap-2 border-b border-ink/10 pr-3 transition-colors last:border-0 hover:bg-kuro/60">
             <button
               type="button"
               onClick={() => setOpen(m)}
-              className="flex w-full items-center gap-3 border-b border-ink/10 px-4 py-3 text-left transition-colors last:border-0 hover:bg-kuro/60"
+              className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left"
             >
               <MemberAvatar name={m.full_name} photoPath={m.photo_path} tone={ROLE_AVATAR[m.role]} className="h-10 w-10 text-xs" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-sm font-semibold uppercase tracking-wide text-ink">{m.full_name}</span>
+                <span className="flex items-center gap-1.5">
+                  <span title={t(`admin.status.${m.status}`)} className={`h-2 w-2 shrink-0 rounded-full sm:hidden ${STATUS_DOT[m.status]}`} />
+                  <span className="truncate font-display text-sm font-semibold uppercase tracking-wide text-ink">{m.full_name}</span>
+                </span>
                 <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                   {m.belt ? (
                     <>
@@ -173,11 +185,29 @@ export function Members() {
                   {averages?.[m.id] && <Stars value={averages[m.id].avg} size="h-3 w-3" />}
                 </span>
               </span>
-              <Pill tone={STATUS_TONE[m.status]}>{t(`admin.status.${m.status}`)}</Pill>
-              <span className="text-muted" aria-hidden="true">
-                ›
+              {/* Phones: the status is a dot by the name, so the name and the group fit. */}
+              <span className="hidden sm:block">
+                <Pill tone={STATUS_TONE[m.status]}>{t(`admin.status.${m.status}`)}</Pill>
               </span>
             </button>
+            {m.role === 'student' && (
+              <select
+                aria-label={`${t('admin.student.group')}: ${m.full_name}`}
+                value={m.group_id ?? ''}
+                onChange={(e) => setGroup.mutate({ id: m.id, groupId: e.target.value || null })}
+                className={`min-h-10 w-28 shrink-0 truncate rounded-xl border px-2 text-xs outline-none transition-colors focus:border-aka-text sm:w-40 ${
+                  m.group_id ? 'border-ink/15 bg-shiro text-ink' : 'border-kin/60 bg-kin/15 font-semibold text-ink'
+                }`}
+              >
+                <option value="">{t('admin.members.noGroup')}</option>
+                {groups?.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            </div>
           </StaggerItem>
         ))}
       </Stagger>

@@ -92,6 +92,26 @@ export function useSaveStudent(clubId: string | undefined) {
   })
 }
 
+// Group straight from the roster row: shows at once, saves in the background.
+export function useSetMemberGroup(clubId: string | undefined) {
+  const queryClient = useQueryClient()
+  const key = ['admin-members', clubId]
+  return useMutation({
+    mutationFn: async ({ id, groupId }: { id: string; groupId: string | null }) => {
+      const { error } = await supabase.from('members').update({ group_id: groupId }).eq('id', id)
+      if (error) throw error
+    },
+    onMutate: async ({ id, groupId }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<AdminMember[]>(key)
+      queryClient.setQueryData<AdminMember[]>(key, (list) => list?.map((m) => (m.id === id ? { ...m, group_id: groupId } : m)))
+      return { before }
+    },
+    onError: (_e, _v, ctx) => ctx?.before && queryClient.setQueryData(key, ctx.before),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
 // Creates the app login for a student, or links the child to the parent's
 // existing login when that email already has a child in the club.
 export function useCreateLogin(clubId: string | undefined) {
