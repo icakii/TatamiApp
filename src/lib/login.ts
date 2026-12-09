@@ -1,4 +1,4 @@
-// Children's logins are usernames ("maria.spartak"), not emails. Supabase
+// Children's logins are usernames ("maria.kime"), not emails. Supabase
 // still needs an address, so a username lives on a placeholder domain that
 // never receives mail (see the create-member-account function).
 export const LOGIN_DOMAIN = 'login.tatamistudio.net'

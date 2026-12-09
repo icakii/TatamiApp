@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabaseClient'
+import { pushAnnouncement } from '../lib/push'
 
 // Coach messages: one announcements row (what the coach wrote and to whom),
 // copied into each student's inbox as notifications. That inbox is the
@@ -69,6 +70,8 @@ export function useSendMessage(clubId: string | undefined) {
         )
         if (notifyError) throw notifyError
       }
+      // Ring the phones that turned notifications on (in the background).
+      if (members.length > 0) void pushAnnouncement(announcement.id)
       return members.length
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sent-messages', clubId] }),

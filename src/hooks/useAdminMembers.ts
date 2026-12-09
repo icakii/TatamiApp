@@ -117,7 +117,7 @@ export function useSetMemberGroup(clubId: string | undefined) {
 export function useCreateLogin(clubId: string | undefined) {
   const queryClient = useQueryClient()
   return useMutation({
-    // A new login gets a username ("maria.spartak") made by the server; a
+    // A new login gets a username ("maria.kime") made by the server; a
     // sibling shares the login of a brother or sister already in the club.
     mutationFn: async ({ memberId, password, siblingId }: { memberId: string; password?: string; siblingId?: string }) => {
       const { data, error } = await supabase.functions.invoke('create-member-account', {

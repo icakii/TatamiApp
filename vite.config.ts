@@ -9,6 +9,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        // Push notifications: the push / notificationclick handlers.
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             // Schedule, belts, own payment status, notifications, etc. all

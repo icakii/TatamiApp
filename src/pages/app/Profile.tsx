@@ -10,6 +10,7 @@ import { ChildDetailsCard } from '../../components/app/ChildDetailsCard'
 import { ClubSwitcher } from '../../components/app/ClubSwitcher'
 import { MyGradesCard } from '../../components/app/MyGradesCard'
 import { MyReservationsCard } from '../../components/app/MyReservationsCard'
+import { NotificationsCard } from '../../components/app/NotificationsCard'
 import { InstallButton } from '../../components/InstallButton'
 import { LegalLinks } from '../../components/LegalLinks'
 import { useAuth } from '../../hooks/useAuth'
@@ -148,6 +149,10 @@ export function Profile() {
               )
             })}
           </div>
+        </StaggerItem>
+
+        <StaggerItem>
+          <NotificationsCard />
         </StaggerItem>
 
         {staff && (

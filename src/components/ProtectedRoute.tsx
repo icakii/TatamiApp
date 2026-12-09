@@ -23,7 +23,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-// Signed in but not part of this club (e.g. a Spartak login typed into Kime's
+// Signed in but not part of this club (e.g. another club's login typed into Kime's
 // page): straight to your own club instead, through "/" which picks it. Only
 // someone in no club at all sees "no access", with a way to log out.
 export function MemberGate({ children }: { children: ReactNode }) {

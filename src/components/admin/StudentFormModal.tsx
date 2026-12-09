@@ -29,7 +29,7 @@ const int = (v: string) => (v.trim() ? Math.round(Number(v)) : null)
 
 // Add a student, or edit one. The app login is made at the same time with
 // nothing to type: the username is the first name plus the club
-// ("maria.spartak") and the password the date of birth. A brother
+// ("maria.kime") and the password the date of birth. A brother
 // or sister can share an existing login instead (one login per family).
 export function StudentFormModal({
   clubId,

@@ -824,5 +824,14 @@
       "November",
       "December"
     ]
+  },
+  "push": {
+    "title": "Notifications",
+    "body": "The coach's messages and an 8:00 reminder on training days.",
+    "enabledNote": "Done. Notifications come to this device.",
+    "denied": "Notifications are blocked for this site. Allow them in the browser settings.",
+    "error": "That did not work. Try again.",
+    "installFirst": "On iPhone, notifications work once the app is on the home screen: Share → \"Add to Home Screen\".",
+    "unsupported": "This browser does not support notifications."
   }
 }
