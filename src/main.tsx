@@ -8,6 +8,20 @@ import './lib/install'
 import App from './App.tsx'
 import { AuthProvider } from './hooks/useAuth.tsx'
 
+// Splash (index.html) only when the app is opened on the login or sign-up
+// screen, once per tab: not on refreshes and not inside the app.
+{
+  const splash = document.getElementById('splash')
+  const entry = ['/', '/login', '/register'].includes(location.pathname)
+  if (splash && entry && !sessionStorage.getItem('splash-seen')) {
+    sessionStorage.setItem('splash-seen', '1')
+    splash.classList.add('on')
+    setTimeout(() => splash.remove(), 2200)
+  } else {
+    splash?.remove()
+  }
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     // 'offlineFirst' still lets the fetch through to the service worker even
@@ -28,6 +42,3 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 )
-
-// The splash in index.html animates itself out with CSS; drop the node once it is gone.
-setTimeout(() => document.getElementById('splash')?.remove(), 2200)

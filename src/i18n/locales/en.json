@@ -830,7 +830,7 @@
     "body": "The coach's messages, straight to your phone.",
     "enabledNote": "Done. Notifications come to this device.",
     "denied": "Notifications are blocked for this site. Allow them in the browser settings.",
-    "error": "That did not work. Try again.",
+    "error": "That did not work. Notifications do not work in an incognito (InPrivate) window: open the app in a normal window or from the home-screen icon.",
     "installFirst": "On iPhone, notifications work once the app is on the home screen: Share → \"Add to Home Screen\".",
     "unsupported": "This browser does not support notifications."
   }
