@@ -695,12 +695,12 @@
   },
   "install": {
     "button": "Add to phone",
-    "sub": "With the club icon, like a real app",
+    "sub": "With the Tatami icon, like a real app",
     "why": "Open the schedule, payments and news with one tap from your home screen.",
     "title": "Add to home screen",
     "ios1": "Tap the Share button",
     "ios2": "Choose \"Add to Home Screen\"",
-    "ios3": "Done, the club icon is on your phone",
+    "ios3": "Done, the Tatami icon is on your phone",
     "other1": "Open the browser menu (⋮)",
     "other2": "Choose \"Install app\" or \"Add to home screen\"",
     "iosSafari": "On iPhone this only works from Safari.",
@@ -709,7 +709,7 @@
     "desktop2": "Click the install icon on the right of the address bar (a screen with an arrow)",
     "desktop3": "Done, the app opens in its own window",
     "buttonDesktop": "Install the app",
-    "subDesktop": "In its own window, with the club icon",
+    "subDesktop": "In its own window, with the Tatami icon",
     "titleDesktop": "Install on your computer"
   },
   "club": {

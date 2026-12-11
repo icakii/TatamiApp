@@ -28,3 +28,6 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+// The splash in index.html animates itself out with CSS; drop the node once it is gone.
+setTimeout(() => document.getElementById('splash')?.remove(), 2200)

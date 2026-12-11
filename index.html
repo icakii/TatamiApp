@@ -25,8 +25,30 @@
       rel="stylesheet"
     />
     <title>Tatami</title>
+    <style>
+      #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(900px 700px at 50% 42%,#fbf6ea,#f3ecdd 65%,#eadfcb);animation:sp-out .38s cubic-bezier(.7,0,.84,0) 1.55s forwards;pointer-events:none}
+      #splash .sp-logo{width:112px;height:112px;filter:drop-shadow(0 22px 34px rgba(194,54,31,.38));animation:sp-zoom .38s cubic-bezier(.7,0,.84,0) 1.55s forwards}
+      #splash svg *{transform-box:fill-box;transform-origin:center}
+      #splash .sp-bg{animation:sp-bg .55s cubic-bezier(.34,1.56,.64,1) both}
+      #splash .sp-p{animation:sp-in .5s cubic-bezier(.22,1,.36,1) both}
+      #splash .p1{--x:-60px;animation-delay:.22s}#splash .p2{--y:-60px;animation-delay:.34s}#splash .p3{--x:60px;animation-delay:.46s}#splash .p4{--y:60px;animation-delay:.58s}
+      #splash .sp-c{animation:sp-pop .45s cubic-bezier(.34,1.56,.64,1) .82s both}
+      #splash .sp-word{font:600 22px/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.55em;padding-left:.55em;color:#1f1b16;animation:sp-word .6s cubic-bezier(.22,1,.36,1) .95s both}
+      #splash .sp-shine{position:absolute;inset:0;border-radius:14px;overflow:hidden}
+      @keyframes sp-bg{from{transform:scale(.4) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+      @keyframes sp-in{from{transform:translate(var(--x,0),var(--y,0));opacity:0}to{transform:none;opacity:1}}
+      @keyframes sp-pop{from{transform:scale(0) rotate(90deg)}to{transform:none}}
+      @keyframes sp-word{from{opacity:0;letter-spacing:1.1em;filter:blur(6px)}to{opacity:1;letter-spacing:.55em;filter:none}}
+      @keyframes sp-out{to{opacity:0;visibility:hidden}}
+      @keyframes sp-zoom{to{transform:scale(1.35)}}
+      @media (prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation:sp-out .2s .4s forwards!important}}
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg class="sp-logo" viewBox="0 0 64 64"><defs><clipPath id="sp-clip"><rect width="64" height="64" rx="14"/></clipPath></defs><rect class="sp-bg" width="64" height="64" rx="14" fill="#c2361f"/><g clip-path="url(#sp-clip)"><rect class="sp-p p1" x="13" y="13" width="24.67" height="11.33" rx="1.6" fill="#fbf6ea"/><rect class="sp-p p2" x="39.67" y="13" width="11.33" height="24.67" rx="1.6" fill="#fbf6ea"/><rect class="sp-p p3" x="26.33" y="39.67" width="24.67" height="11.33" rx="1.6" fill="#fbf6ea"/><rect class="sp-p p4" x="13" y="26.33" width="11.33" height="24.67" rx="1.6" fill="#fbf6ea"/><rect class="sp-c" x="26.33" y="26.33" width="11.33" height="11.33" rx="1.6" fill="#d9b66b"/></g></svg>
+      <div class="sp-word">TATAMI</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
