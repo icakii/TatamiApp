@@ -194,6 +194,14 @@
       "belt": {
         "name": "Belt",
         "desc": "Cotton belt in every rank color, sized to fit."
+      },
+      "gloves": {
+        "name": "Karate mitts",
+        "desc": "White mitts for kumite and competitions, with an elastic wrist band."
+      },
+      "mouthguard": {
+        "name": "Mouthguard",
+        "desc": "Mouthguard for kumite and sparring, with a case."
       }
     },
     "loginToReserve": "Log in to reserve",

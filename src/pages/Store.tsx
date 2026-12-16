@@ -116,11 +116,45 @@ function BeltArt() {
   )
 }
 
+// Karate mitts: white padded fist, elastic wrist band with the club badge.
+function GlovesArt({ brand }: { brand: Brand }) {
+  const mitt = (dx: number, rot: number, id: string) => (
+    <g transform={`translate(${dx} 0) rotate(${rot} 100 110)`}>
+      <path d="M68 40 C68 26 132 26 132 40 L134 98 C134 112 126 120 118 122 L116 150 L84 150 L82 122 C74 120 66 112 66 98 Z" fill="#fbf6ea" stroke="#d4c49c" strokeWidth="3" />
+      <path d="M72 46 C90 38 110 38 128 46 L128 92 C110 98 90 98 72 92 Z" fill="#fffdf8" stroke="#e8dcc0" strokeWidth="2" />
+      <rect x="80" y="146" width="40" height="34" rx="4" fill="#f3ecdd" stroke="#d4c49c" strokeWidth="3" />
+      <path d="M80 156 H120 M80 170 H120" stroke="#e8dcc0" strokeWidth="2" />
+      <Badge brand={brand} cx={100} cy={163} r={11} id={id} />
+    </g>
+  )
+  return (
+    <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
+      {mitt(-30, -8, 'mitt-l')}
+      {mitt(30, 8, 'mitt-r')}
+    </svg>
+  )
+}
+
+// Mouthguard: a translucent upper arch, seen from above, with its case.
+function MouthguardArt() {
+  return (
+    <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
+      <rect x="112" y="118" width="66" height="50" rx="14" fill="#1f3352" opacity="0.9" />
+      <rect x="118" y="124" width="54" height="10" rx="5" fill="#2c4670" />
+      <path d="M40 150 C34 96 54 46 100 42 C146 46 166 96 160 150 L136 150 C138 104 124 72 100 70 C76 72 62 104 64 150 Z" fill="#9fd3e6" fillOpacity="0.85" stroke="#4f9bb8" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M52 140 C48 100 64 60 100 56 C136 60 152 100 148 140" fill="none" stroke="#e6f6fb" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 9" />
+      <path d="M60 104 L74 108 M70 80 L82 90 M88 62 L94 74 M112 62 L106 74 M130 80 L118 90 M140 104 L126 108" stroke="#4f9bb8" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 const ITEMS: { key: string; price: number; art: (brand: Brand) => ReactNode; bg: string; sizes?: string[]; badge?: 'new' | 'popular' }[] = [
   { key: 'tee', price: 25, art: (b) => <TeeArt brand={b} />, bg: 'from-kin/25 to-sakura/30', sizes: ['XS', 'S', 'M', 'L', 'XL'], badge: 'new' },
   { key: 'gi', price: 59, art: () => <GiArt />, bg: 'from-ai/25 to-ai-soft/10', sizes: ['130', '140', '150', '160', '170', '180'], badge: 'popular' },
   { key: 'bag', price: 18, art: (b) => <BagArt brand={b} />, bg: 'from-jade/20 to-kin/15' },
   { key: 'belt', price: 12, art: () => <BeltArt />, bg: 'from-aka/15 to-kin/20', sizes: ['220', '240', '260', '280'] },
+  { key: 'gloves', price: 22, art: (b) => <GlovesArt brand={b} />, bg: 'from-ai/15 to-sakura/25', sizes: ['XS', 'S', 'M', 'L', 'XL'], badge: 'new' },
+  { key: 'mouthguard', price: 8, art: () => <MouthguardArt />, bg: 'from-ai-soft/20 to-jade/15', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
 ]
 
 type Item = (typeof ITEMS)[number]
