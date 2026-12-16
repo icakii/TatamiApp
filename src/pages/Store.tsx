@@ -412,7 +412,7 @@ export function Store() {
       <PageHeader kanji="店" title={t('store.title')} tone="bg-aka" />
       <p className="mt-2 text-sm text-muted">{t('store.body')}</p>
       <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:gap-6">
-        {ITEMS.map((item, i) => (
+        {ITEMS.filter((it) => !club?.store_items || club.store_items.includes(it.key)).map((item, i) => (
           <ProductCard key={item.key} brand={brand} item={item} index={i} reserved={reserved.has(item.key)} onReserve={onReserve} />
         ))}
       </div>
