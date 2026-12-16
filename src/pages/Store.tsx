@@ -135,15 +135,27 @@ function GlovesArt({ brand }: { brand: Brand }) {
   )
 }
 
-// Mouthguard: a translucent upper arch, seen from above, with its case.
+// Mouthguard: a translucent upper arch seen from above, teeth marks inside.
 function MouthguardArt() {
+  const teeth = [
+    [52, 128, -70], [58, 106, -58], [68, 86, -44], [82, 70, -28], [100, 64, 0],
+    [118, 70, 28], [132, 86, 44], [142, 106, 58], [148, 128, 70],
+  ]
   return (
     <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
-      <rect x="112" y="118" width="66" height="50" rx="14" fill="#1f3352" opacity="0.9" />
-      <rect x="118" y="124" width="54" height="10" rx="5" fill="#2c4670" />
-      <path d="M40 150 C34 96 54 46 100 42 C146 46 166 96 160 150 L136 150 C138 104 124 72 100 70 C76 72 62 104 64 150 Z" fill="#9fd3e6" fillOpacity="0.85" stroke="#4f9bb8" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M52 140 C48 100 64 60 100 56 C136 60 152 100 148 140" fill="none" stroke="#e6f6fb" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 9" />
-      <path d="M60 104 L74 108 M70 80 L82 90 M88 62 L94 74 M112 62 L106 74 M130 80 L118 90 M140 104 L126 108" stroke="#4f9bb8" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="100" cy="172" rx="62" ry="8" fill="#1f1b16" opacity="0.08" />
+      <path
+        d="M30 140 C26 80 58 36 100 34 C142 36 174 80 170 140 C170 158 146 160 144 142 C142 100 126 78 100 76 C74 78 58 100 56 142 C54 160 30 158 30 140 Z"
+        fill="#a8dcec"
+        fillOpacity="0.9"
+        stroke="#4f9bb8"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path d="M40 132 C38 88 64 48 100 46" fill="none" stroke="#e8f7fc" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+      {teeth.map(([x, y, r]) => (
+        <rect key={`${x}-${y}`} x={x - 6} y={y - 4} width="12" height="8" rx="4" fill="#7cc3db" transform={`rotate(${r} ${x} ${y})`} />
+      ))}
     </svg>
   )
 }
