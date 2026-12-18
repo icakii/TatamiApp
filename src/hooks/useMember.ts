@@ -28,11 +28,12 @@ export interface Member {
   phone: string | null
   guardian_phone: string | null
   guardian_email: string | null
+  guardian_first_name: string | null
   belt: MemberBelt | null
 }
 
 const COLUMNS =
-  'id, full_name, role, status, group_id, photo_path, birth_year, height_cm, weight_kg, gi_size, phone, guardian_phone, guardian_email, belt:belts(id, rank, name_bg, name_en, color_hex, color2_hex, grade_bg, grade_en)'
+  'id, full_name, role, status, group_id, photo_path, birth_year, height_cm, weight_kg, gi_size, phone, guardian_phone, guardian_email, guardian_first_name, belt:belts(id, rank, name_bg, name_en, color_hex, color2_hex, grade_bg, grade_en)'
 const RANK = { owner: 0, coach: 1, student: 2 } as const
 
 // Every members row of this login in the club. Usually one; a parent with

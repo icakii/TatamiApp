@@ -74,26 +74,54 @@ export function Attendance() {
   const { data: marked } = useAttendance(club?.id, selectedClass?.id, date)
   const markAttendance = useMarkAttendance(club?.id, selectedClass?.id, date)
 
-  const since = useMemo(() => shiftDays(toISODate(new Date()), -30), [])
-  const { data: history } = useAttendanceHistory(club?.id, since)
+  // History by calendar month (this month by default); step back as far as needed.
+  const [month, setMonth] = useState(() => toISODate(new Date()).slice(0, 7))
+  const monthStart = `${month}-01`
+  const nextMonth = (() => {
+    const d = new Date(`${monthStart}T00:00:00`)
+    d.setMonth(d.getMonth() + 1)
+    return toISODate(d).slice(0, 7)
+  })()
+  const prevMonth = (() => {
+    const d = new Date(`${monthStart}T00:00:00`)
+    d.setMonth(d.getMonth() - 1)
+    return toISODate(d).slice(0, 7)
+  })()
+  const thisMonth = toISODate(new Date()).slice(0, 7)
+  const { data: history } = useAttendanceHistory(club?.id, monthStart, `${nextMonth}-01`)
+  const [openMember, setOpenMember] = useState<string | null>(null)
+  const hallGroupIds = useMemo(() => {
+    if (!hallFilter) return null
+    const ids = new Set<string>()
+    for (const c of classes ?? []) if (c.room === hallFilter && c.group_id) ids.add(c.group_id)
+    return ids
+  }, [classes, hallFilter])
 
   const statusByMember = new Map((marked ?? []).map((row) => [row.member_id, row.status]))
   const presentCount = roster.filter((m) => statusByMember.get(m.id) === 'present').length
   const absentCount = roster.filter((m) => statusByMember.get(m.id) === 'absent').length
 
   const summary = useMemo(() => {
-    const byMember = new Map<string, { present: number; total: number }>()
+    const byMember = new Map<string, { present: number; total: number; days: { date: string; status: 'present' | 'absent' }[] }>()
     for (const row of history ?? []) {
-      const s = byMember.get(row.member_id) ?? { present: 0, total: 0 }
+      const s = byMember.get(row.member_id) ?? { present: 0, total: 0, days: [] }
       s.total += 1
       if (row.status === 'present') s.present += 1
+      s.days.push({ date: row.session_date, status: row.status })
       byMember.set(row.member_id, s)
     }
     return (members ?? [])
-      .filter((m) => m.role === 'student' && m.status !== 'left' && (!groupFilter || m.group_id === groupFilter))
-      .map((m) => ({ member: m, ...(byMember.get(m.id) ?? { present: 0, total: 0 }) }))
-      .sort((a, b) => b.present / (b.total || 1) - a.present / (a.total || 1))
-  }, [history, members, groupFilter])
+      .filter(
+        (m) =>
+          m.role === 'student' &&
+          m.status !== 'left' &&
+          (!groupFilter || m.group_id === groupFilter) &&
+          (groupFilter || !hallGroupIds || (!!m.group_id && hallGroupIds.has(m.group_id))),
+      )
+      .map((m) => ({ member: m, ...(byMember.get(m.id) ?? { present: 0, total: 0, days: [] }) }))
+      .sort((a, b) => b.present / (b.total || 1) - a.present / (a.total || 1) || a.member.full_name.localeCompare(b.member.full_name, 'bg'))
+  }, [history, members, groupFilter, hallGroupIds])
+  const monthLabel = new Date(`${monthStart}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage, { month: 'long', year: 'numeric' })
 
   const weekdayNames = t('schedule.weekdays', { returnObjects: true }) as string[]
   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage, {
@@ -315,17 +343,31 @@ export function Attendance() {
       )}
 
       <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold uppercase tracking-wide text-ink">
-          {t('admin.attendance.last30')}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold uppercase tracking-wide text-ink">{t('admin.attendance.history')}</h2>
+          <div className="flex items-center gap-1 rounded-2xl border border-ink/10 bg-shiro/95 p-1">
+            <button type="button" onClick={() => setMonth(prevMonth)} className="h-9 w-9 rounded-xl text-lg text-muted hover:bg-ink/5 hover:text-ink" aria-label={t('admin.attendance.prevMonth')}>
+              ‹
+            </button>
+            <span className="min-w-32 text-center font-display text-sm uppercase tracking-wide text-ink">{monthLabel}</span>
+            <button type="button" disabled={month >= thisMonth} onClick={() => setMonth(nextMonth)} className="h-9 w-9 rounded-xl text-lg text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30" aria-label={t('admin.attendance.nextMonth')}>
+              ›
+            </button>
+          </div>
+        </div>
+        <p className="mt-1 text-xs text-muted">{t('admin.attendance.historyHint')}</p>
         {summary.some((s) => s.total > 0) && (
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {summary.map(({ member, present, total }) => {
+        <div className="mt-3 grid items-start gap-2 sm:grid-cols-2">
+          {summary.map(({ member, present, total, days }) => {
             const rate = total ? Math.round((present / total) * 100) : null
+            const open = openMember === member.id
             return (
-              <div
+              <button
+                type="button"
                 key={member.id}
-                className="rounded-2xl border border-ink/10 bg-shiro/95 px-4 py-3"
+                onClick={() => setOpenMember(open ? null : member.id)}
+                aria-expanded={open}
+                className={`rounded-2xl border bg-shiro/95 px-4 py-3 text-left transition-colors ${open ? 'border-ai/40' : 'border-ink/10 hover:border-ink/25'}`}
               >
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="truncate text-ink">{member.full_name}</span>
@@ -344,7 +386,21 @@ export function Attendance() {
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                   />
                 </div>
-              </div>
+                {open && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {days.length === 0 && <span className="text-xs text-muted">{t('admin.attendance.noDays')}</span>}
+                    {days.map((d, i) => (
+                      <span
+                        key={`${d.date}-${i}`}
+                        title={t(`admin.attendance.${d.status}`)}
+                        className={`rounded-lg px-2 py-1 font-display text-[11px] tracking-wide ${d.status === 'present' ? 'bg-jade/15 text-jade' : 'bg-aka/10 text-aka-text line-through'}`}
+                      >
+                        {new Date(`${d.date}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage, { day: 'numeric', month: 'short' })}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </button>
             )
           })}
         </div>

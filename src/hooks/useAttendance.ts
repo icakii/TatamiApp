@@ -72,18 +72,27 @@ export interface AttendanceHistoryRow {
   session_date: string
 }
 
-// Every marked session since a date, for the per-student summary.
-export function useAttendanceHistory(clubId: string | undefined, since: string) {
+// Every marked session in [since, until), for the per-student history.
+export function useAttendanceHistory(clubId: string | undefined, since: string, until?: string) {
   return useQuery({
-    queryKey: ['attendance-history', clubId, since],
+    queryKey: ['attendance-history', clubId, since, until],
     queryFn: async (): Promise<AttendanceHistoryRow[]> => {
-      const { data, error } = await supabase
-        .from('attendance')
-        .select('member_id, status, session_date')
-        .eq('club_id', clubId as string)
-        .gte('session_date', since)
-      if (error) throw error
-      return data
+      // A busy month can pass the 1000-row page limit, so read it in pages.
+      const rows: AttendanceHistoryRow[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase
+          .from('attendance')
+          .select('member_id, status, session_date')
+          .eq('club_id', clubId as string)
+          .gte('session_date', since)
+          .lt('session_date', until ?? '9999-12-31')
+          .order('session_date')
+          .order('id')
+          .range(from, from + 999)
+        if (error) throw error
+        rows.push(...data)
+        if (data.length < 1000) return rows
+      }
     },
     enabled: !!clubId,
   })

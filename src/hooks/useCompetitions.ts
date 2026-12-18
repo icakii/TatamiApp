@@ -30,7 +30,7 @@ export interface MyCompetitionEntry extends CompetitionEntry {
 
 export interface StaffEntry extends CompetitionEntry {
   created_at: string
-  member: { full_name: string; birth_year: number | null; belt: { name_bg: string; grade_bg: string | null } | null } | null
+  member: { full_name: string; birth_year: number | null; weight_kg: number | null; belt: { name_bg: string; grade_bg: string | null } | null } | null
 }
 
 const COLUMNS = 'id, name, location, event_date, start_time, notes, disciplines, registration_open'
@@ -102,7 +102,7 @@ export function useCompetitionEntries(clubId: string | undefined, competitionId:
     queryFn: async (): Promise<StaffEntry[]> => {
       const { data, error } = await supabase
         .from('competition_entries')
-        .select('id, competition_id, member_id, category, placement, medal, note, created_at, member:members(full_name, birth_year, belt:belts(name_bg, grade_bg))')
+        .select('id, competition_id, member_id, category, placement, medal, note, created_at, member:members(full_name, birth_year, weight_kg, belt:belts(name_bg, grade_bg))')
         .eq('club_id', clubId as string)
         .eq('competition_id', competitionId as string)
         .order('created_at')

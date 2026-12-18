@@ -44,11 +44,13 @@ export function PhoneInput({
   onChange,
   className,
   invalidMessage,
+  required = true,
 }: {
   value: string
   onChange: (value: string) => void
   className: string
   invalidMessage: string
+  required?: boolean
 }) {
   const initial = split(value)
   const [country, setCountry] = useState(initial.country)
@@ -77,7 +79,7 @@ export function PhoneInput({
         ))}
       </select>
       <input
-        required
+        required={required}
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"

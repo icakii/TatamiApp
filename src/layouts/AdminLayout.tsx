@@ -34,8 +34,12 @@ export function AdminLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <KanjiBackdrop parallax={0.3} baseAlpha={0.06} />
-      <div className="kana-vignette" />
+      {club?.app_look !== 'clean' && (
+        <>
+          <KanjiBackdrop parallax={0.3} baseAlpha={0.06} />
+          <div className="kana-vignette" />
+        </>
+      )}
 
       <header className="sticky top-0 z-20 border-b border-line/60 bg-kuro/95">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-5">

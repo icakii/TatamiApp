@@ -5,6 +5,7 @@ import type { AdminMember } from '../../hooks/useAdminMembers'
 import { useAddGrade, useDeleteGrade, useMemberGrades } from '../../hooks/useGrades'
 import { beltLabel } from '../../lib/belts'
 import { Stars } from '../Stars'
+import { LoginEmailBox } from './LoginEmailBox'
 import { MemberAvatar } from './MemberAvatar'
 
 const labelClass = 'text-[10px] font-semibold uppercase tracking-[0.2em] text-muted'
@@ -124,6 +125,7 @@ export function MemberDetailModal({
             <p className={labelClass}>{t('admin.student.appLogin')}</p>
             <p className="truncate font-mono text-ink">{member.user_id ? (member.login_name ?? t('admin.student.hasLogin')) : t('admin.student.noLogin')}</p>
           </div>
+          {onEdit && member.role === 'student' && member.user_id && <LoginEmailBox clubId={clubId} member={member} />}
         </div>
         {onEdit && member.role === 'student' && (
           <button

@@ -168,12 +168,12 @@
     "back": "Back"
   },
   "store": {
-    "navLink": "Store",
-    "title": "Club store",
+    "navLink": "Equipment",
+    "title": "Club equipment",
     "body": "Gear and clothing with the club logo. Reserve here, pay and pick it up at the hall.",
     "note": "Example products. The coach confirms availability.",
-    "reserve": "Reserve",
-    "reserved": "Reserved, pick up at the dojo",
+    "reserve": "Order",
+    "reserved": "Ordered, pick it up at the gym",
     "badge": {
       "new": "New",
       "popular": "Popular"
@@ -206,12 +206,12 @@
     },
     "loginToReserve": "Log in to reserve",
     "mine": {
-      "title": "My reservations",
-      "open": "Store",
+      "title": "My equipment",
+      "open": "Equipment",
       "none": "No reservations.",
       "cancel": "Cancel reservation",
       "status": {
-        "new": "Sent",
+        "new": "Ordered",
         "ready": "Ready, pick it up",
         "done": "Picked up",
         "cancelled": "Cancelled"
@@ -255,12 +255,12 @@
   "tabs": {
     "home": "Home",
     "schedule": "Schedule",
-    "competitions": "Competitions",
+    "competitions": "Events & exams",
     "payments": "Payments",
     "profile": "Profile"
   },
   "competitions": {
-    "title": "Competitions",
+    "title": "Competitions & exams",
     "upcoming": "Upcoming",
     "noUpcoming": "No upcoming competitions.",
     "myResults": "My results",
@@ -384,10 +384,10 @@
       "subscription": "Subscription",
       "attendance": "Attendance",
       "payments": "Fee payments",
-      "reservations": "Reservations",
+      "reservations": "Equipment",
       "qr": "QR check-in",
       "messages": "Messages",
-      "competitions": "Competitions",
+      "competitions": "Competitions & exams",
       "schedule": "Groups & schedule"
     },
     "payments": {
@@ -432,7 +432,9 @@
         "cash": "Cash",
         "card": "Card (POS)",
         "bank": "Bank"
-      }
+      },
+      "search": "Search a student by name",
+      "noMatch": "No students match."
     },
     "attendance": {
       "title": "Attendance",
@@ -446,11 +448,16 @@
       "marked": "{{present}} of {{total}} present",
       "markRest": "Mark the rest present",
       "last30": "Last 30 days",
-      "noHistory": "No sessions marked in the last 30 days yet.",
+      "noHistory": "No sessions marked this month.",
       "filterGroup": "Group",
       "filterHall": "Hall",
       "all": "All",
-      "allHalls": "All halls"
+      "allHalls": "All halls",
+      "history": "Attendance history",
+      "historyHint": "Tap a student to see which days they came. Use the arrows to go back to earlier months.",
+      "noDays": "No days marked.",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month"
     },
     "subscription": {
       "title": "Subscription",
@@ -507,7 +514,7 @@
       "count_other": "{{count}} grades"
     },
     "reservations": {
-      "title": "Store reservations",
+      "title": "Ordered equipment",
       "note": "What students reserved in the site store, with height and age so you bring the right size. Payment happens at the hall.",
       "group": "Group",
       "status": {
@@ -594,7 +601,7 @@
       "recipients_other": "{{count}} recipients"
     },
     "comp": {
-      "title": "Competitions",
+      "title": "Competitions & exams",
       "add": "Competition",
       "body": "Add a competition, open sign-ups, and students sign up in the app with a discipline.",
       "none": "No upcoming competitions.",
@@ -675,6 +682,23 @@
       "deleteClass": "Delete class",
       "deleteClassConfirm": "Remove this class from the schedule?",
       "error": "That did not work. Check the fields and try again."
+    },
+    "login": {
+      "change": "Change login email",
+      "resend": "Send the link again",
+      "placeholder": "new email",
+      "save": "Change",
+      "hint": "The new email becomes the login for the whole account (and siblings on the same login). A set-password link is sent to it.",
+      "sent": "Password link sent to {{email}}.",
+      "errors": {
+        "failed": "Something went wrong. Try again.",
+        "invalid_email": "That email is not valid.",
+        "email_taken": "This email is already used by another account.",
+        "not_student_login": "This login also belongs to a coach or another club. Write to us and we will change it.",
+        "rate_limited": "Too many tries. Try again shortly.",
+        "username_login": "This account logs in with a username. Enter an email first.",
+        "send_failed": "The email was changed but the message did not go out. Press \"Send the link again\"."
+      }
     }
   },
   "offline": {

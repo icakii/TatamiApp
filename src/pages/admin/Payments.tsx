@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { HallGroupFilter, matchesSearch, SearchBox, useHallGroupIds, type HallGroup } from '../../components/admin/HallGroupFilter'
 import { MemberAvatar } from '../../components/admin/MemberAvatar'
 import { Pill, StatCard } from '../../components/admin/ui'
 import { PageHeader, Stagger, StaggerItem } from '../../components/app/ui'
@@ -29,15 +30,21 @@ export function Payments() {
   const undoPayment = useUndoLastPayment(club?.id)
   const sendReminder = useSendDuesReminder(club?.id)
   const [reminderNote, setReminderNote] = useState<Record<string, string>>({})
+  const [filter, setFilter] = useState<HallGroup>({ hall: '', group: '' })
+  const [query, setQuery] = useState('')
+  const groupIds = useHallGroupIds(club?.id, filter)
 
   const now = new Date()
   const today = localISODate(now)
-  const students = (members ?? []).filter((m) => m.role === 'student' && m.status !== 'left')
+  const allStudents = (members ?? []).filter((m) => m.role === 'student' && m.status !== 'left')
+  // Totals follow the hall/group filter; the search only narrows the list.
+  const students = allStudents.filter((m) => !groupIds || (!!m.group_id && groupIds.has(m.group_id)))
+  const shown = students.filter((m) => matchesSearch(m.full_name, query))
   const isPaid = (id: string) => (paidThrough?.get(id) ?? '') >= today
   const paidUp = students.filter((m) => isPaid(m.id)).length
   const expected = students.reduce((sum, m) => sum + (m.monthly_fee_cents ?? 0), 0)
   // Unpaid first, so the list reads as a to-do.
-  const sorted = [...students].sort((a, b) => Number(isPaid(a.id)) - Number(isPaid(b.id)))
+  const sorted = [...shown].sort((a, b) => Number(isPaid(a.id)) - Number(isPaid(b.id)))
 
   return (
     <div className="px-5 py-6">
@@ -50,6 +57,10 @@ export function Payments() {
           <StatCard label={t('admin.payments.expected')} value={formatEur(expected)} kanji="月" tone="bg-kin" />
         </div>
       </div>
+
+      <HallGroupFilter clubId={club?.id} value={filter} onChange={setFilter} />
+      <SearchBox value={query} onChange={setQuery} placeholder={t('admin.payments.search')} />
+      {sorted.length === 0 && students.length > 0 && <p className="mt-5 text-center text-sm text-muted">{t('admin.payments.noMatch')}</p>}
 
       <Stagger className="mt-5 space-y-2">
         {sorted.map((m) => {

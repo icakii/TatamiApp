@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { AttendanceCard } from '../../components/app/AttendanceCard'
 import { Card, DAY_KANJI, Eyebrow, Stagger, StaggerItem } from '../../components/app/ui'
 import { BeltChip } from '../../components/BeltChip'
+import { MemberAvatar } from '../../components/admin/MemberAvatar'
 import { InstallHintCard } from '../../components/InstallHintCard'
 import { PaymentStatusChip, type PaymentStatusKey } from '../../components/PaymentStatusChip'
 import { useClub, useClubPath } from '../../hooks/useClub'
@@ -58,10 +59,17 @@ export function Home() {
             className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full"
             style={{ background: 'radial-gradient(closest-side, color-mix(in_srgb,var(--color-aka)_45%,transparent), transparent)' }}
           />
-          <p className="relative text-[10px] uppercase tracking-[0.25em] text-shiro/60">{club?.name}</p>
-          <p className="relative mt-1 font-display text-3xl font-bold uppercase tracking-wide">
-            {t('studentHome.greeting', { name: member.full_name.split(' ')[0] })}
-          </p>
+          <div className="relative flex items-center gap-4">
+            <Link to={path('/profile')} aria-label={t('profilePage.title')} className="shrink-0 rounded-full transition-transform active:scale-95">
+              <MemberAvatar name={member.full_name} photoPath={member.photo_path} className="h-16 w-16 text-xl ring-4 ring-shiro/20" />
+            </Link>
+            <div className="min-w-0">
+              <p className="truncate text-[10px] uppercase tracking-[0.25em] text-shiro/60">{club?.name}</p>
+              <p className="mt-1 font-display text-3xl font-bold uppercase leading-tight tracking-wide">
+                {t('studentHome.greeting', { name: member.full_name.split(' ')[0] })}
+              </p>
+            </div>
+          </div>
           <div className="relative mt-4 flex flex-wrap items-center gap-2">
             {member.belt && (
               <span className="rounded-full bg-shiro/95 px-2 py-1">

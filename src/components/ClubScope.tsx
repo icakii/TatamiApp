@@ -13,6 +13,15 @@ function darken(hex: string, amount = 0.14) {
   return `#${[c(16), c(8), c(0)].map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }
 
+const CLEAN: Record<string, string> = {
+  '--color-kuro': '#eef3fb',
+  '--color-shiro': '#ffffff',
+  '--color-surface': '#e2eaf6',
+  '--color-line': '#c7d4e8',
+  '--color-muted': '#4d5868',
+  '--color-muted-2': '#5a6576',
+}
+
 // Paints the page as this club: accent colour and tab title. The installed
 // app is always "Tatami" (one icon for every club): it opens on "/", which
 // takes you into your own club; another club means logging in with its login.
@@ -22,10 +31,16 @@ function useClubHead(club: Club | null | undefined) {
     const root = document.documentElement.style
     root.setProperty('--color-aka', club.accent_color)
     root.setProperty('--color-aka-text', darken(club.accent_color))
+    // 'clean': white and light blue instead of the cream washi paper.
+    const clean = club.app_look === 'clean' ? CLEAN : {}
+    for (const [k, v] of Object.entries(clean)) root.setProperty(k, v)
+    document.documentElement.dataset.look = club.app_look
     document.title = club.name
     return () => {
       root.removeProperty('--color-aka')
       root.removeProperty('--color-aka-text')
+      for (const k of Object.keys(clean)) root.removeProperty(k)
+      delete document.documentElement.dataset.look
       document.title = 'Tatami'
     }
   }, [club])

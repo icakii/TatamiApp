@@ -14,6 +14,7 @@ export interface Club {
   status: 'draft' | 'live' | 'paused'
   logo_path: string | null
   accent_color: string
+  app_look: 'washi' | 'clean'
   // Optional extras, switched on from the Hub.
   grades_enabled: boolean
   qr_checkin_enabled: boolean
@@ -25,7 +26,7 @@ export interface Club {
   member_terms_updated_at: string | null
 }
 
-const COLUMNS = 'id, slug, name, default_locale, status, logo_path, accent_color, grades_enabled, qr_checkin_enabled, store_enabled, store_items, member_terms, member_terms_updated_at'
+const COLUMNS = 'id, slug, name, default_locale, status, logo_path, accent_color, app_look, grades_enabled, qr_checkin_enabled, store_enabled, store_items, member_terms, member_terms_updated_at'
 
 const ClubContext = createContext<string | null>(null)
 

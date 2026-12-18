@@ -77,7 +77,12 @@ function CompetitionRow({ c, open, onToggle, onEdit }: { c: Competition; open: b
   const removeEntry = useRemoveEntry(club?.id)
   const setResult = useSetResult(c.id)
   const date = new Date(`${c.event_date}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
-  const byDiscipline = c.disciplines.map((d) => ({ d, list: (entries ?? []).filter((e) => e.category === d) }))
+  // Kumite lists are sorted by weight, so the coach sees the weight classes.
+  const byDiscipline = c.disciplines.map((d) => {
+    const list = (entries ?? []).filter((e) => e.category === d)
+    if (/kumite|кумите/i.test(d)) list.sort((a, b) => (a.member?.weight_kg ?? 999) - (b.member?.weight_kg ?? 999))
+    return { d, list }
+  })
   const upcoming = c.event_date >= localISODate()
 
   return (
@@ -142,6 +147,7 @@ function CompetitionRow({ c, open, onToggle, onEdit }: { c: Competition; open: b
                               <span className="text-xs text-muted">
                                 {e.member?.birth_year ? ` · ${new Date().getFullYear() - e.member.birth_year} ${t('admin.comp.years')}` : ''}
                                 {e.member?.belt ? ` · ${e.member.belt.grade_bg ?? e.member.belt.name_bg}` : ''}
+                                {/kumite|кумите/i.test(d) && e.member?.weight_kg ? ` · ${e.member.weight_kg} кг` : ''}
                               </span>
                             </span>
                             {c.event_date <= localISODate() && (

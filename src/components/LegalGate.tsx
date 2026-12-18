@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { supabase } from '../lib/supabaseClient'
+import { CLUB_LEGAL_VERSION } from '../legal/clubLegal'
 import { ClubLogo } from './ClubLogo'
 import { KanjiBackdrop } from './KanjiBackdrop'
 
@@ -24,7 +25,8 @@ export function LegalGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const userId = session?.user.id
-  const key = ['legal-accepted', club?.id, userId, LEGAL_VERSION]
+  const version = (club && CLUB_LEGAL_VERSION[club.slug]) ?? LEGAL_VERSION
+  const key = ['legal-accepted', club?.id, userId, version]
   const [read, setRead] = useState(false)
   const [guardian, setGuardian] = useState(false)
 
@@ -36,7 +38,7 @@ export function LegalGate({ children }: { children: ReactNode }) {
         .select('version')
         .eq('club_id', club!.id)
         .eq('user_id', userId!)
-        .eq('version', LEGAL_VERSION)
+        .eq('version', version)
         .maybeSingle()
       if (error) throw error
       return !!data
@@ -49,7 +51,7 @@ export function LegalGate({ children }: { children: ReactNode }) {
     mutationFn: async () => {
       const { error } = await supabase
         .from('legal_acceptances')
-        .upsert({ club_id: club!.id, version: LEGAL_VERSION, as_guardian: guardian, club_terms_at: club!.member_terms_updated_at }, { ignoreDuplicates: true })
+        .upsert({ club_id: club!.id, version, as_guardian: guardian, club_terms_at: club!.member_terms_updated_at }, { ignoreDuplicates: true })
       if (error) throw error
     },
     onSuccess: () => queryClient.setQueryData(key, true),

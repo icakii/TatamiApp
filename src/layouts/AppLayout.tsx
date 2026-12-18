@@ -28,8 +28,12 @@ export function AppLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col pb-28">
-      <KanjiBackdrop parallax={0.3} baseAlpha={0.07} />
-      <div className="kana-vignette" />
+      {club?.app_look !== 'clean' && (
+        <>
+          <KanjiBackdrop parallax={0.3} baseAlpha={0.07} />
+          <div className="kana-vignette" />
+        </>
+      )}
       <OfflineBanner />
 
       <header className="sticky top-0 z-20 border-b border-line/60 bg-kuro/95">

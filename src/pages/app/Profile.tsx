@@ -28,8 +28,10 @@ export function Profile() {
   const { data: mine } = useMyMembers(club?.id)
   const setPhoto = useSetMyPhoto(club?.id)
   const photoInput = useRef<HTMLInputElement>(null)
-  // Registered as the student themselves (no parent on any row): no "add a child".
-  const selfStudent = !!mine?.length && mine.every((m) => m.role === 'student' && !m.guardian_email && !m.guardian_phone)
+  // Only parent accounts add children. guardian_first_name is set only by a
+  // parent registration (or the coach); a student typing a parent's phone
+  // in their details does not turn them into a parent.
+  const selfStudent = !!mine?.length && mine.every((m) => m.role === 'student' && !m.guardian_first_name)
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const path = useClubPath()
