@@ -5,6 +5,11 @@ import type { AdminMember } from '../../hooks/useAdminMembers'
 import { useAddGrade, useDeleteGrade, useMemberGrades } from '../../hooks/useGrades'
 import { beltLabel } from '../../lib/belts'
 import { Stars } from '../Stars'
+import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
+import { useClub } from '../../hooks/useClub'
+import { usePlatformAdmin } from '../../hooks/usePlatformAdmin'
+import { setViewAs } from '../../lib/viewAs'
 import { LoginEmailBox } from './LoginEmailBox'
 import { MemberAvatar } from './MemberAvatar'
 
@@ -42,6 +47,10 @@ export function MemberDetailModal({
   const [stars, setStars] = useState(0)
   const [note, setNote] = useState('')
   const [error, setError] = useState(false)
+  const { data: isTatami } = usePlatformAdmin()
+  const { data: club } = useClub()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -126,6 +135,20 @@ export function MemberDetailModal({
             <p className="truncate font-mono text-ink">{member.user_id ? (member.login_name ?? t('admin.student.hasLogin')) : t('admin.student.noLogin')}</p>
           </div>
           {onEdit && member.role === 'student' && member.user_id && <LoginEmailBox clubId={clubId} member={member} />}
+          {isTatami && member.user_id && club && (
+            <button
+              type="button"
+              onClick={() => {
+                setViewAs({ clubId, clubSlug: club.slug, userId: member.user_id as string, name: member.full_name })
+                queryClient.removeQueries({ queryKey: ['my-members'] })
+                sessionStorage.setItem(`tatami-app-mode-${clubId}`, '1')
+                navigate(`/${club.slug}`)
+              }}
+              className="rounded-full bg-kin px-3 py-1.5 font-display text-[11px] uppercase tracking-wide text-ink sm:col-span-2 sm:justify-self-start"
+            >
+              👁 {t('viewAs.button')}
+            </button>
+          )}
         </div>
         {onEdit && member.role === 'student' && (
           <button

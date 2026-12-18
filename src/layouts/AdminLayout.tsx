@@ -2,11 +2,13 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { KanjiBackdrop } from '../components/KanjiBackdrop'
+import { ViewAsBanner } from '../components/ViewAsBanner'
 import { ClubLogo } from '../components/ClubLogo'
 import { LegalLinks } from '../components/LegalLinks'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { useStaffMember } from '../hooks/useMember'
+import { usePlatformAdmin } from '../hooks/usePlatformAdmin'
 import { appModeKey } from '../pages/app/Home'
 
 const TATAMI_URL = (import.meta.env.VITE_TATAMI_URL as string | undefined) || 'https://tatamistudio.net'
@@ -16,6 +18,7 @@ export function AdminLayout() {
   const { signOut } = useAuth()
   const { data: club } = useClub()
   const { data: member } = useStaffMember(club?.id)
+  const { data: isTatami } = usePlatformAdmin()
   const navigate = useNavigate()
   const location = useLocation()
   const outlet = useOutlet()
@@ -34,6 +37,7 @@ export function AdminLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
+      <ViewAsBanner />
       {club?.app_look !== 'clean' && (
         <>
           <KanjiBackdrop parallax={0.3} baseAlpha={0.06} />
@@ -51,10 +55,12 @@ export function AdminLayout() {
             </div>
           </Link>
           <div className="flex items-center gap-2 font-display text-xs uppercase tracking-wide">
-            {member && (
+            {member ? (
               <span className="hidden rounded-full bg-ai px-3 py-1 text-[11px] text-shiro sm:inline">
                 {t(`admin.role.${member.role}`)}
               </span>
+            ) : (
+              isTatami && <span className="rounded-full bg-kin px-3 py-1 text-[11px] text-ink">Tatami</span>
             )}
             <Link
               to={path()}

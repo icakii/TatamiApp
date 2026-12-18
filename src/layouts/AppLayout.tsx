@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
 import { CalendarIcon, HomeIcon, TrophyIcon, UserIcon, WalletIcon } from '../components/app/TabIcons'
 import { KanjiBackdrop } from '../components/KanjiBackdrop'
+import { ViewAsBanner } from '../components/ViewAsBanner'
 import { ClubLogo } from '../components/ClubLogo'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { OfflineBanner } from '../components/OfflineBanner'
@@ -28,6 +29,7 @@ export function AppLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col pb-28">
+      <ViewAsBanner />
       {club?.app_look !== 'clean' && (
         <>
           <KanjiBackdrop parallax={0.3} baseAlpha={0.07} />

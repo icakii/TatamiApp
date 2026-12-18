@@ -6,6 +6,7 @@ import { KanjiBackdrop } from '../components/KanjiBackdrop'
 import { TatamiMark } from '../components/TatamiMark'
 import { useAuth } from '../hooks/useAuth'
 import { getDefaultClub, setDefaultClub, useMyClubs } from '../hooks/useClub'
+import { useAllClubs, usePlatformAdmin } from '../hooks/usePlatformAdmin'
 
 // Signed out (what the store app opens on): two doors, log in or register
 // with the club's code.
@@ -56,14 +57,47 @@ export function ClubPicker() {
   const { session, loading, signOut } = useAuth()
   const { data: mine, isLoading } = useMyClubs(session?.user.id)
   const navigate = useNavigate()
+  const admin = usePlatformAdmin()
+  const { data: allClubs } = useAllClubs(admin.data === true)
 
-  if (loading || (session && isLoading)) {
+  if (loading || (session && (isLoading || admin.isLoading))) {
     return <div className="flex min-h-screen items-center justify-center text-muted">...</div>
   }
   if (!session) return <Welcome />
 
   const clubs = mine ?? []
   const preferred = getDefaultClub()
+  // The Tatami team always gets the list of every club.
+  if (admin.data) {
+    return (
+      <div className="relative flex min-h-screen flex-col items-center px-6 py-12">
+        <div className="relative w-full max-w-md">
+          <TatamiMark className="mx-auto h-14 w-14 text-3xl" />
+          <p className="mt-6 text-center font-display text-2xl uppercase tracking-wide text-ink">{t('viewAs.allClubs')}</p>
+          <p className="mt-1 text-center text-sm text-muted">{t('viewAs.allClubsHint')}</p>
+          <div className="mt-6 space-y-3">
+            {(allClubs ?? []).map((c) => (
+              <Link
+                key={c.id}
+                to={`/${c.slug}/admin`}
+                className="flex w-full items-center gap-4 rounded-2xl border border-ink/10 bg-shiro/95 p-4 text-left shadow-[0_16px_32px_-24px_rgba(31,27,22,0.55)] transition-transform active:scale-[0.98]"
+              >
+                <ClubLogo club={c} className="h-12 w-12 text-base" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-lg uppercase tracking-wide text-ink">{c.name}</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted">/{c.slug} · {c.status}</span>
+                </span>
+                <span className="text-xl text-muted">→</span>
+              </Link>
+            ))}
+          </div>
+          <button type="button" onClick={() => signOut()} className="mt-8 min-h-12 w-full rounded-2xl border border-ink/15 font-display text-sm uppercase tracking-wide text-muted">
+            {t('profilePage.logout')}
+          </button>
+        </div>
+      </div>
+    )
+  }
   if (clubs.length === 1) return <Navigate to={`/${clubs[0].club.slug}`} replace />
   if (preferred && clubs.some((m) => m.club.slug === preferred)) return <Navigate to={`/${preferred}`} replace />
 

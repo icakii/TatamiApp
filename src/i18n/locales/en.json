@@ -865,5 +865,12 @@
     "error": "That did not work. Notifications do not work in an incognito (InPrivate) window: open the app in a normal window or from the home-screen icon.",
     "installFirst": "On iPhone, notifications work once the app is on the home screen: Share → \"Add to Home Screen\".",
     "unsupported": "This browser does not support notifications."
+  },
+  "viewAs": {
+    "banner": "Viewing as {{name}} · read-only",
+    "stop": "Stop viewing",
+    "button": "View the app as this account",
+    "allClubs": "All clubs",
+    "allClubsHint": "Tatami team: open a club panel. From a student → \"View as this account\"."
   }
 }

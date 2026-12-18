@@ -80,7 +80,7 @@ export function ChildDetailsCard({ member }: { member: Member }) {
                 <input type="number" inputMode="numeric" min={10} max={200} value={f.weight} onChange={set('weight')} className={field} />
               </label>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid gap-3">
               <label>
                 <span className={labelCls}>{t('profilePage.details.phone')}</span>
                 <PhoneInput required={false} value={f.phone} onChange={(phone) => setF((s) => ({ ...s, phone }))} className={field} invalidMessage={t('register.phoneInvalid')} />
@@ -89,7 +89,7 @@ export function ChildDetailsCard({ member }: { member: Member }) {
                 <span className={labelCls}>{t('profilePage.details.guardianPhone')}</span>
                 <PhoneInput required={false} value={f.guardianPhone} onChange={(guardianPhone) => setF((s) => ({ ...s, guardianPhone }))} className={field} invalidMessage={t('register.phoneInvalid')} />
               </label>
-              <label className="sm:col-span-2">
+              <label>
                 <span className={labelCls}>{t('profilePage.details.guardianEmail')}</span>
                 <input type="email" maxLength={200} value={f.guardianEmail} onChange={set('guardianEmail')} className={field} />
               </label>

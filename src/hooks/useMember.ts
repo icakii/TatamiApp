@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from './useAuth'
+import { useViewAs } from './usePlatformAdmin'
 
 export interface MemberBelt {
   id: string
@@ -41,7 +42,9 @@ const RANK = { owner: 0, coach: 1, student: 2 } as const
 // Staff rows first, then children by name.
 export function useMyMembers(clubId: string | undefined) {
   const { session } = useAuth()
-  const userId = session?.user.id
+  // Tatami team viewing as someone: their rows instead (RLS allows only the team).
+  const viewAs = useViewAs()
+  const userId = viewAs && viewAs.clubId === clubId ? viewAs.userId : session?.user.id
   return useQuery({
     queryKey: ['my-members', clubId, userId],
     queryFn: async (): Promise<Member[]> => {

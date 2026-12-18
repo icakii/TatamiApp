@@ -4,6 +4,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, useMyClubs } from '../hooks/useClub'
 import { useMember } from '../hooks/useMember'
+import { usePlatformAdmin, useViewAs } from '../hooks/usePlatformAdmin'
 import { ClubLogo } from './ClubLogo'
 import { LegalGate } from './LegalGate'
 import { SwitchAccountButton } from './SwitchAccountButton'
@@ -32,9 +33,14 @@ export function MemberGate({ children }: { children: ReactNode }) {
   const { data: club } = useClub()
   const { data: member, isLoading } = useMember(club?.id)
   const { data: mine, isLoading: loadingMine } = useMyClubs(session?.user.id)
+  const admin = usePlatformAdmin()
+  const viewAs = useViewAs()
 
-  if (isLoading || (!member && loadingMine)) return <div className="flex min-h-screen items-center justify-center text-muted">...</div>
-  if (member) return <LegalGate>{children}</LegalGate>
+  if (isLoading || (!member && (loadingMine || admin.isLoading))) return <div className="flex min-h-screen items-center justify-center text-muted">...</div>
+  // Viewing as someone (Tatami team): their consent is theirs, not ours to give.
+  if (member) return viewAs ? <>{children}</> : <LegalGate>{children}</LegalGate>
+  // Tatami team in a club they are not part of: the coach panel.
+  if (admin.data && club) return <Navigate to={`/${club.slug}/admin`} replace />
   if (mine?.length) return <Navigate to="/" replace />
 
   return (
