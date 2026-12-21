@@ -699,6 +699,31 @@
         "username_login": "This account logs in with a username. Enter an email first.",
         "send_failed": "The email was changed but the message did not go out. Press \"Send the link again\"."
       }
+    },
+    "access": {
+      "title": "Access and removal",
+      "promote": "Make coach",
+      "promoteConfirm": "{{name}} will get access to the coach panel: members, attendance, payments, messages. Continue?",
+      "promoteHint": "Only someone with their own app login can become a coach (not a child profile on a parent login).",
+      "promoted": "{{name}} is now a coach. Ask them to sign out and back in.",
+      "demote": "Remove coach rights",
+      "demoteConfirm": "{{name}} will lose access to the coach panel. Continue?",
+      "demoted": "{{name}} is no longer a coach.",
+      "remove": "Remove from club",
+      "removeWarning": "This deletes {{name}}'s profile with their attendance, payments, grades and photos. It cannot be undone.",
+      "removeYes": "Yes, remove {{name}}",
+      "cancel": "Cancel",
+      "errors": {
+        "failed": "That did not work. Try again.",
+        "owner_only": "Only the club owner can give coach rights.",
+        "no_login": "This person has no app login.",
+        "child_profile": "This is a child profile on a parent login. A coach needs their own login.",
+        "shared_login": "This login has other profiles in the club too. Write to us and we will fix it.",
+        "not_student": "Remove the coach rights first, then remove the person.",
+        "self": "You cannot change your own profile.",
+        "forbidden": "You do not have rights for this.",
+        "rate_limited": "Too many tries. Try again in a bit."
+      }
     }
   },
   "offline": {

@@ -11,6 +11,8 @@ import { useClub } from '../../hooks/useClub'
 import { usePlatformAdmin } from '../../hooks/usePlatformAdmin'
 import { setViewAs } from '../../lib/viewAs'
 import { LoginEmailBox } from './LoginEmailBox'
+import { MemberAccessBox } from './MemberAccessBox'
+import { useMyMembers } from '../../hooks/useMember'
 import { MemberAvatar } from './MemberAvatar'
 
 const labelClass = 'text-[10px] font-semibold uppercase tracking-[0.2em] text-muted'
@@ -51,6 +53,8 @@ export function MemberDetailModal({
   const { data: club } = useClub()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { data: mine } = useMyMembers(clubId)
+  const isOwner = !!isTatami || !!mine?.some((m) => m.role === 'owner')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -216,6 +220,8 @@ export function MemberDetailModal({
             </ul>
           </div>
         )}
+
+        {onEdit && <MemberAccessBox clubId={clubId} member={member} isOwner={isOwner} onRemoved={onClose} />}
 
         <button
           type="button"
