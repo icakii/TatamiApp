@@ -160,9 +160,12 @@ function MouthguardArt() {
   )
 }
 
+// Kimono sizes are body height in cm, 100 to 190 in steps of 5.
+const GI_SIZES = Array.from({ length: 19 }, (_, i) => String(100 + i * 5))
+
 const ITEMS: { key: string; price: number; art: (brand: Brand) => ReactNode; bg: string; sizes?: string[]; badge?: 'new' | 'popular' }[] = [
   { key: 'tee', price: 25, art: (b) => <TeeArt brand={b} />, bg: 'from-kin/25 to-sakura/30', sizes: ['XS', 'S', 'M', 'L', 'XL'], badge: 'new' },
-  { key: 'gi', price: 59, art: () => <GiArt />, bg: 'from-ai/25 to-ai-soft/10', sizes: ['130', '140', '150', '160', '170', '180'], badge: 'popular' },
+  { key: 'gi', price: 59, art: () => <GiArt />, bg: 'from-ai/25 to-ai-soft/10', sizes: GI_SIZES, badge: 'popular' },
   { key: 'bag', price: 18, art: (b) => <BagArt brand={b} />, bg: 'from-jade/20 to-kin/15' },
   { key: 'belt', price: 12, art: () => <BeltArt />, bg: 'from-aka/15 to-kin/20', sizes: ['220', '240', '260', '280'] },
   { key: 'gloves', price: 22, art: (b) => <GlovesArt brand={b} />, bg: 'from-ai/15 to-sakura/25', sizes: ['XS', 'S', 'M', 'L', 'XL'], badge: 'new' },
