@@ -12,7 +12,7 @@ import { KanjiBackdrop } from './KanjiBackdrop'
 
 // Bump when the privacy policy or terms change in substance: everyone is
 // asked to confirm the new version on their next visit.
-export const LEGAL_VERSION = '2026-11-19'
+export const LEGAL_VERSION = '2026-12-22'
 
 // GDPR: the first time someone opens a club's app they confirm they've read
 // its privacy policy and terms, and that they're the child's parent or

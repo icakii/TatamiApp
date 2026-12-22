@@ -377,7 +377,10 @@
       "noGroup": "No group",
       "noGroupBanner_one": "{{count}} student has no group (new sign-up). Put them in one.",
       "noGroupBanner_other": "{{count}} students have no group (new sign-ups). Put them in one.",
-      "show": "Show"
+      "show": "Show",
+      "coaches": "Coaches",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people"
     },
     "nav": {
       "members": "Members",
@@ -434,7 +437,8 @@
         "bank": "Bank"
       },
       "search": "Search a student by name",
-      "noMatch": "No students match."
+      "noMatch": "No students match.",
+      "sectionPaid": "{{paid}} of {{total}} paid"
     },
     "attendance": {
       "title": "Attendance",
@@ -514,6 +518,9 @@
       "count_other": "{{count}} grades"
     },
     "reservations": {
+      "count_one": "{{count}} order",
+      "count_other": "{{count}} orders",
+      "noHall": "No hall",
       "title": "Ordered equipment",
       "note": "What students reserved in the site store, with height and age so you bring the right size. Payment happens at the hall.",
       "group": "Group",
@@ -715,11 +722,9 @@
       "cancel": "Cancel",
       "errors": {
         "failed": "That did not work. Try again.",
-        "owner_only": "Only the club owner can give coach rights.",
         "no_login": "This person has no app login.",
         "child_profile": "This is a child profile on a parent login. A coach needs their own login.",
         "shared_login": "This login has other profiles in the club too. Write to us and we will fix it.",
-        "not_student": "Remove the coach rights first, then remove the person.",
         "self": "You cannot change your own profile.",
         "forbidden": "You do not have rights for this.",
         "rate_limited": "Too many tries. Try again in a bit."

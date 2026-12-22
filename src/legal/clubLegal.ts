@@ -14,9 +14,8 @@ export const CLUB_LEGAL_VERSION: Record<string, string> = {
 
 // Single words a club asked to have changed in the app (Bulgarian only).
 // Spartak 14 is a non-profit: members pay "вноски - дарения", not fees.
-export const CLUB_WORDS_BG: Record<string, { paymentsNav?: string; legalAcceptBody?: string }> = {
+export const CLUB_WORDS_BG: Record<string, { legalAcceptBody?: string }> = {
   spartak: {
-    paymentsNav: 'Вноски',
     legalAcceptBody:
       'СКК Спартак 14 пази в това приложение данни за тренировките: име, група, колан, присъствия, вноски - дарения и, ако ги има, дата на раждане, контакти и снимка. Виждат ги само треньорите на клуба и ти.',
   },

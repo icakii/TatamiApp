@@ -27,6 +27,7 @@ export interface StaffReservation extends Reservation {
     guardian_first_name: string | null
     guardian_last_name: string | null
     guardian_phone: string | null
+    group_id: string | null
     group: { name: string } | null
   } | null
 }
@@ -40,7 +41,7 @@ export function useClubReservations(clubId: string | undefined) {
       const { data, error } = await supabase
         .from('store_reservations')
         .select(
-          `${COLUMNS}, member:members(full_name, birth_year, phone, guardian_first_name, guardian_last_name, guardian_phone, group:groups(name))`,
+          `${COLUMNS}, member:members(full_name, birth_year, phone, guardian_first_name, guardian_last_name, guardian_phone, group_id, group:groups(name))`,
         )
         .eq('club_id', clubId as string)
         .order('created_at', { ascending: false })

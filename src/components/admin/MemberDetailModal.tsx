@@ -54,7 +54,7 @@ export function MemberDetailModal({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: mine } = useMyMembers(clubId)
-  const isOwner = !!isTatami || !!mine?.some((m) => m.role === 'owner')
+  const isSelf = !!mine?.some((m) => m.id === member.id)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -221,7 +221,7 @@ export function MemberDetailModal({
           </div>
         )}
 
-        {onEdit && <MemberAccessBox clubId={clubId} member={member} isOwner={isOwner} onRemoved={onClose} />}
+        {onEdit && <MemberAccessBox clubId={clubId} member={member} isSelf={isSelf} onRemoved={onClose} />}
 
         <button
           type="button"

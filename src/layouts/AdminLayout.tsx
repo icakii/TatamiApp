@@ -9,13 +9,12 @@ import { useAuth } from '../hooks/useAuth'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { useStaffMember } from '../hooks/useMember'
 import { usePlatformAdmin } from '../hooks/usePlatformAdmin'
-import { CLUB_WORDS_BG } from '../legal/clubLegal'
 import { appModeKey } from '../pages/app/Home'
 
 const TATAMI_URL = (import.meta.env.VITE_TATAMI_URL as string | undefined) || 'https://tatamistudio.net'
 
 export function AdminLayout() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { signOut } = useAuth()
   const { data: club } = useClub()
   const { data: member } = useStaffMember(club?.id)
@@ -29,11 +28,7 @@ export function AdminLayout() {
     { to: path('/admin'), end: true, label: t('admin.nav.members') },
     { to: path('/admin/schedule'), end: false, label: t('admin.nav.schedule') },
     { to: path('/admin/attendance'), end: false, label: t('admin.nav.attendance') },
-    {
-      to: path('/admin/payments'),
-      end: false,
-      label: (club && i18n.resolvedLanguage === 'bg' && CLUB_WORDS_BG[club.slug]?.paymentsNav) || t('admin.nav.payments'),
-    },
+    { to: path('/admin/payments'), end: false, label: t('admin.nav.payments') },
     { to: path('/admin/messages'), end: false, label: t('admin.nav.messages') },
     { to: path('/admin/competitions'), end: false, label: t('admin.nav.competitions') },
     ...(club?.store_enabled ? [{ to: path('/admin/reservations'), end: false, label: t('admin.nav.reservations') }] : []),

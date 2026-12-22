@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import type { AdminMember } from '../../hooks/useAdminMembers'
 import { supabase } from '../../lib/supabaseClient'
 
-// Coach rights (owner only) and removing a student from the club.
-// All checks live in the manage-member function.
-export function MemberAccessBox({ clubId, member, isOwner, onRemoved }: { clubId: string; member: AdminMember; isOwner: boolean; onRemoved: () => void }) {
+// Coach rights and removing someone from the club. Any coach of the club can
+// do both; the owner and your own profile are left alone. All checks live in
+// the manage-member function.
+export function MemberAccessBox({ clubId, member, isSelf, onRemoved }: { clubId: string; member: AdminMember; isSelf: boolean; onRemoved: () => void }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [confirm, setConfirm] = useState(false)
@@ -27,10 +28,9 @@ export function MemberAccessBox({ clubId, member, isOwner, onRemoved }: { clubId
     },
   })
 
-  const canPromote = isOwner && member.role === 'student' && !!member.user_id && !member.guardian_first_name
-  const canDemote = isOwner && member.role === 'coach'
-  const canRemove = member.role === 'student'
-  if (!canPromote && !canDemote && !canRemove) return null
+  if (isSelf || member.role === 'owner') return null
+  const canPromote = member.role === 'student' && !!member.user_id && !member.guardian_first_name
+  const canDemote = member.role === 'coach'
 
   return (
     <div className="mt-6 border-t border-ink/10 pt-5">
@@ -46,13 +46,13 @@ export function MemberAccessBox({ clubId, member, isOwner, onRemoved }: { clubId
             {t('admin.access.demote')}
           </button>
         )}
-        {canRemove && !confirm && (
+        {!confirm && (
           <button type="button" onClick={() => setConfirm(true)} className="min-h-11 rounded-xl border border-aka/40 px-4 font-display text-xs uppercase tracking-wide text-aka-text hover:bg-aka/10">
             {t('admin.access.remove')}
           </button>
         )}
       </div>
-      {isOwner && member.role === 'student' && !canPromote && <p className="mt-2 text-xs text-muted">{t('admin.access.promoteHint')}</p>}
+      {member.role === 'student' && !canPromote && <p className="mt-2 text-xs text-muted">{t('admin.access.promoteHint')}</p>}
       {confirm && (
         <div className="mt-3 rounded-2xl border border-aka/40 bg-aka/10 p-4">
           <p className="text-sm text-ink">{t('admin.access.removeWarning', { name: member.full_name })}</p>

@@ -1,9 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { HallGroupFilter, useHallGroupIds, type HallGroup } from '../../components/admin/HallGroupFilter'
 import { Pill, StatCard } from '../../components/admin/ui'
 import { PageHeader } from '../../components/app/ui'
 import { useClub } from '../../hooks/useClub'
+import { useGroups } from '../../hooks/useGroups'
+import { useSchedule } from '../../hooks/useSchedule'
+import { groupSections, hallsOfGroups } from '../../lib/groupSections'
 import {
   useClubReservations,
   useSetReservationStatus,
@@ -106,19 +110,66 @@ function ReservationCard({ r, clubId }: { r: StaffReservation; clubId: string })
   )
 }
 
+function GroupBlock({ title, rows, clubId, muted }: { title: string; rows: StaffReservation[]; clubId: string; muted?: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <section aria-label={title}>
+      <h3 className="mb-2 flex items-baseline justify-between gap-3 px-1">
+        <span className={`font-display text-sm font-semibold uppercase tracking-wide ${muted ? 'text-aka-text' : 'text-ink'}`}>{title}</span>
+        <span className="text-xs text-muted">{t('admin.reservations.count', { count: rows.length })}</span>
+      </h3>
+      <div className="grid gap-3 md:grid-cols-2">
+        <AnimatePresence mode="popLayout">
+          {rows.map((r) => (
+            <ReservationCard key={r.id} r={r} clubId={clubId} />
+          ))}
+        </AnimatePresence>
+      </div>
+    </section>
+  )
+}
+
 export function Reservations() {
   const { t } = useTranslation()
   const { data: club } = useClub()
   const { data: reservations, isLoading } = useClubReservations(club?.id)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('open')
+  const [place, setPlace] = useState<HallGroup>({ hall: '', group: '' })
+  const groupIds = useHallGroupIds(club?.id, place)
+  const { data: groups } = useGroups(club?.id)
+  const { data: classes } = useSchedule(club?.id)
 
   const shown = useMemo(
     () =>
-      (reservations ?? []).filter((r) =>
-        filter === 'all' ? true : filter === 'open' ? r.status === 'new' || r.status === 'ready' : r.status === 'done',
+      (reservations ?? []).filter(
+        (r) =>
+          (filter === 'all' ? true : filter === 'open' ? r.status === 'new' || r.status === 'ready' : r.status === 'done') &&
+          (!groupIds || (!!r.member?.group_id && groupIds.has(r.member.group_id))),
       ),
-    [reservations, filter],
+    [reservations, filter, groupIds],
   )
+
+  // Hall, then the child's group, so the coach packs one bag per hall.
+  const byHall = useMemo(() => {
+    const { halls, hallOf } = hallsOfGroups(groups, classes)
+    const groupOf = (r: StaffReservation) => r.member?.group_id
+    const noGroup = t('admin.members.noGroup')
+    const blocks = halls.map((h) => {
+      const here = (groups ?? []).filter((g) => hallOf.get(g.id) === h)
+      const rows = shown.filter((r) => {
+        const g = groupOf(r)
+        return !!g && hallOf.get(g) === h
+      })
+      return { hall: h as string | null, sections: groupSections(rows, groupOf, here, noGroup) }
+    })
+    const rest = shown.filter((r) => {
+      const g = groupOf(r)
+      return !g || !hallOf.has(g)
+    })
+    const restGroups = (groups ?? []).filter((g) => !hallOf.has(g.id))
+    blocks.push({ hall: null, sections: groupSections(rest, groupOf, restGroups, noGroup) })
+    return { showHalls: halls.length > 1, blocks: blocks.filter((b) => b.sections.length > 0) }
+  }, [shown, groups, classes, t])
 
   if (!club) return null
   const count = (s: ReservationStatus) => (reservations ?? []).filter((r) => r.status === s).length
@@ -150,13 +201,22 @@ export function Reservations() {
         ))}
       </div>
 
+      <HallGroupFilter clubId={club.id} value={place} onChange={setPlace} />
+
       {isLoading && <p className="p-6 text-center text-muted">...</p>}
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <AnimatePresence mode="popLayout">
-          {shown.map((r) => (
-            <ReservationCard key={r.id} r={r} clubId={club.id} />
-          ))}
-        </AnimatePresence>
+      <div className="mt-5 space-y-8">
+        {byHall.blocks.map((b) => (
+          <div key={b.hall ?? 'no-hall'} className="space-y-5">
+            {byHall.showHalls && (
+              <h2 className="border-b-2 border-kin/70 pb-1.5 font-display text-base font-bold uppercase tracking-wide text-ink">
+                {b.hall ?? t('admin.reservations.noHall')}
+              </h2>
+            )}
+            {b.sections.map((s) => (
+              <GroupBlock key={s.key} title={s.title} rows={s.rows} clubId={club.id} muted={s.key === 'none'} />
+            ))}
+          </div>
+        ))}
       </div>
       {!isLoading && shown.length === 0 && (
         <p className="mt-8 text-center text-sm text-muted">{t('admin.reservations.empty')}</p>
