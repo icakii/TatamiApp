@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useClub } from '../hooks/useClub'
-import { CLUB_PRIVACY_BG } from '../legal/clubLegal'
+import { CLUB_PRIVACY_BG, CLUB_TERMS_BG } from '../legal/clubLegal'
 
 interface LegalSection {
   title: string
@@ -15,7 +15,7 @@ export function LegalPage({ namespace }: { namespace: 'privacy' | 'terms' }) {
   const { data: club } = useClub()
   const vars = { club: club?.name ?? t('legalAccept.fallbackClub') }
   // A club with its own Bulgarian wording (asked for by the club) uses it.
-  const own = namespace === 'privacy' && club && i18n.resolvedLanguage === 'bg' ? CLUB_PRIVACY_BG[club.slug] : undefined
+  const own = club && i18n.resolvedLanguage === 'bg' ? (namespace === 'privacy' ? CLUB_PRIVACY_BG : CLUB_TERMS_BG)[club.slug] : undefined
   const sections = own?.sections ?? (t(`${namespace}.sections`, { returnObjects: true, ...vars }) as LegalSection[])
 
   return (

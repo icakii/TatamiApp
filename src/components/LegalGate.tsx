@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useClub, useClubPath } from '../hooks/useClub'
 import { supabase } from '../lib/supabaseClient'
-import { CLUB_LEGAL_VERSION } from '../legal/clubLegal'
+import { CLUB_LEGAL_VERSION, CLUB_WORDS_BG } from '../legal/clubLegal'
 import { ClubLogo } from './ClubLogo'
 import { KanjiBackdrop } from './KanjiBackdrop'
 
@@ -18,7 +18,7 @@ export const LEGAL_VERSION = '2026-11-19'
 // its privacy policy and terms, and that they're the child's parent or
 // guardian (or a student of 14+). Stored in legal_acceptances.
 export function LegalGate({ children }: { children: ReactNode }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { session, signOut } = useAuth()
   const { data: club } = useClub()
   const path = useClubPath()
@@ -76,7 +76,7 @@ export function LegalGate({ children }: { children: ReactNode }) {
       >
         <ClubLogo club={club} className="mx-auto h-16 w-16 text-xl" />
         <h1 className="mt-4 text-center font-display text-2xl font-bold uppercase tracking-wide text-ink">{t('legalAccept.title')}</h1>
-        <p className="mt-3 text-center text-sm leading-relaxed text-muted">{t('legalAccept.body', { club: club?.name ?? '' })}</p>
+        <p className="mt-3 text-center text-sm leading-relaxed text-muted">{(club && i18n.resolvedLanguage === 'bg' && CLUB_WORDS_BG[club.slug]?.legalAcceptBody) || t('legalAccept.body', { club: club?.name ?? '' })}</p>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
           {(['rules', 'privacy', 'terms'] as const).map((doc) => (
