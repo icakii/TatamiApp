@@ -11,6 +11,7 @@ import { ClubTermsText } from '../components/ClubTerms'
 import { BirthDateInput, isValidBirthDate } from '../components/BirthDateInput'
 import { PhoneInput, isValidPhone } from '../components/PhoneInput'
 import { memberTermsFor } from '../lib/memberTerms'
+import { CLUB_PRIVACY_BG, CLUB_TERMS_BG, CLUB_WORDS_BG } from '../legal/clubLegal'
 import { supabase } from '../lib/supabaseClient'
 import i18n from '../i18n'
 
@@ -54,7 +55,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 // the terms. "add" mode (from Profile) skips the code and the account and
 // just adds another child to the signed-in login.
 export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { signIn } = useAuth()
   const { data: currentClub } = useClub()
@@ -144,8 +145,14 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
     }
   }
 
-  const terms = [...(t('privacy.sections', { returnObjects: true, club: theClub?.name ?? '' }) as { title: string; body: string[] }[]),
-    ...(t('terms.sections', { returnObjects: true, club: theClub?.name ?? '' }) as { title: string; body: string[] }[])]
+  // A club with its own wording shows it here too, same as on its legal pages.
+  type Section = { title: string; body: string[] }
+  const slug = i18n.resolvedLanguage === 'bg' ? (theClub?.slug ?? '') : ''
+  const standard = (ns: 'privacy' | 'terms') => t(`${ns}.sections`, { returnObjects: true, club: theClub?.name ?? '' }) as Section[]
+  const ownTerms = CLUB_TERMS_BG[slug]
+  // Its Общи условия are already the first text, unless a coach wrote another.
+  const termsOnTop = !!ownTerms && !theClub?.member_terms
+  const terms: Section[] = [...(CLUB_PRIVACY_BG[slug]?.sections ?? standard('privacy')), ...(termsOnTop ? [] : (ownTerms?.sections ?? standard('terms')))]
 
   return (
     <div className="relative flex min-h-screen items-start justify-center px-5 py-8 sm:items-center">
@@ -286,10 +293,10 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                   className="max-h-72 space-y-4 overflow-y-auto rounded-2xl border border-ink/10 bg-kuro/50 p-4 text-sm leading-relaxed text-muted"
                 >
                   <section>
-                    <p className="font-display text-sm uppercase tracking-wide text-aka-text">{t('register.clubRules', { club: theClub?.name ?? '' })}</p>
+                    <p className="font-display text-sm uppercase tracking-wide text-aka-text">{termsOnTop ? t('terms.title') : t('register.clubRules', { club: theClub?.name ?? '' })}</p>
                     <ClubTermsText text={memberTermsFor(theClub)} className="mt-2" />
                   </section>
-                  <p className="border-t border-ink/10 pt-3 font-display text-sm uppercase tracking-wide text-aka-text">{t('register.privacyAndTerms')}</p>
+                  <p className="border-t border-ink/10 pt-3 font-display text-sm uppercase tracking-wide text-aka-text">{termsOnTop ? t('privacy.title') : t('register.privacyAndTerms')}</p>
                   {terms.map((s) => (
                     <section key={s.title}>
                       <p className="font-display text-xs uppercase tracking-wide text-ink">{s.title}</p>
@@ -302,7 +309,11 @@ export function Register({ mode = 'new' }: { mode?: 'new' | 'add' }) {
                 {!readToEnd && <p className="text-center text-xs text-muted">↓ {t('register.scrollToEnd')}</p>}
                 <label className={`flex items-start gap-3 text-sm text-ink transition-opacity ${readToEnd ? '' : 'pointer-events-none opacity-40'}`}>
                   <input type="checkbox" disabled={!readToEnd} checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-aka)]" />
-                  <span>{t(role === 'parent' || adding ? 'register.acceptParent' : 'register.acceptStudent')}</span>
+                  <span>
+                    {role === 'parent' || adding
+                      ? ((termsOnTop && CLUB_WORDS_BG[slug]?.acceptParent) || t('register.acceptParent'))
+                      : ((termsOnTop && CLUB_WORDS_BG[slug]?.acceptStudent) || t('register.acceptStudent'))}
+                  </span>
                 </label>
                 <label className={`flex items-start gap-3 text-sm text-ink transition-opacity ${readToEnd ? '' : 'pointer-events-none opacity-40'}`}>
                   <input type="checkbox" disabled={!readToEnd} checked={photos} onChange={(e) => setPhotos(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-aka)]" />

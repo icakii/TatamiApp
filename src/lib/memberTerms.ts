@@ -1,3 +1,5 @@
+import { CLUB_TERMS_BG } from '../legal/clubLegal'
+
 // A club's rules and consent text, shown at registration and accepted with
 // the tick. Built on the paper "форма за съгласие" clubs hand out. The coach
 // can rewrite it (admin panel); until then every club gets this standard
@@ -23,8 +25,18 @@ ${club} обработва личните данни на трениращия, 
 Мога да оттегля съгласието си по всяко време, като уведомя клуба. Оттеглянето не засяга законността на обработването дотогава. След това данните се изтриват, освен тези, които клубът е длъжен да пази по закон.`
 }
 
-export function memberTermsFor(club: { name: string; member_terms?: string | null } | null | undefined): string {
-  return club?.member_terms?.trim() || defaultMemberTerms(club?.name ?? 'Клубът')
+type TermsClub = { name: string; slug?: string; member_terms?: string | null }
+
+// The starting text for a club: its own Общи условия when it sent us some
+// (Spartak 14), otherwise the standard rules above.
+export function baseMemberTerms(club: TermsClub): string {
+  const own = club.slug ? CLUB_TERMS_BG[club.slug] : undefined
+  if (!own) return defaultMemberTerms(club.name)
+  return [own.intro, ...own.sections.map((s, i) => `${i + 1}. ${s.title}\n${s.body.join('\n')}`)].join('\n\n')
+}
+
+export function memberTermsFor(club: TermsClub | null | undefined): string {
+  return club?.member_terms?.trim() || (club ? baseMemberTerms(club) : defaultMemberTerms('Клубът'))
 }
 
 // Plain text -> sections for display.

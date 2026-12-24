@@ -14,10 +14,13 @@ export const CLUB_LEGAL_VERSION: Record<string, string> = {
 
 // Single words a club asked to have changed in the app (Bulgarian only).
 // Spartak 14 is a non-profit: members pay "вноски-дарения", not fees.
-export const CLUB_WORDS_BG: Record<string, { legalAcceptBody?: string }> = {
+export const CLUB_WORDS_BG: Record<string, { legalAcceptBody?: string; acceptParent?: string; acceptStudent?: string }> = {
   spartak: {
     legalAcceptBody:
       'СКК Спартак 14 пази в това приложение данни за тренировките: име, група, колан, присъствия, вноски-дарения и, ако ги има, дата на раждане, контакти и снимка. Виждат ги само треньорите на клуба и ти.',
+    // Their text has nothing on health data, so the tick doesn't either.
+    acceptParent: 'Прочетох и приемам Общите условия и Политиката за поверителност. Аз съм родител или настойник на децата по-горе.',
+    acceptStudent: 'Прочетох и приемам Общите условия и Политиката за поверителност. Аз съм на 14 или повече години.',
   },
 }
 

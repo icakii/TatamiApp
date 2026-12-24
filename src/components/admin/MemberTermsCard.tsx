@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Club } from '../../hooks/useClub'
-import { defaultMemberTerms, memberTermsFor } from '../../lib/memberTerms'
+import { baseMemberTerms, memberTermsFor } from '../../lib/memberTerms'
 import { supabase } from '../../lib/supabaseClient'
 import { ClubTermsText } from '../ClubTerms'
 
@@ -71,7 +71,7 @@ export function MemberTermsCard({ club }: { club: Club }) {
               </div>
               {save.error && <p className="mt-2 text-sm text-aka-text">{(save.error as Error).message}</p>}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <button type="button" onClick={() => setText(defaultMemberTerms(club.name))} className="text-xs uppercase tracking-wide text-muted hover:text-ink">
+                <button type="button" onClick={() => setText(baseMemberTerms(club))} className="text-xs uppercase tracking-wide text-muted hover:text-ink">
                   {t('admin.terms.reset')}
                 </button>
                 <div className="flex gap-2">
@@ -81,7 +81,7 @@ export function MemberTermsCard({ club }: { club: Club }) {
                   <button
                     type="button"
                     disabled={save.isPending}
-                    onClick={() => save.mutate(text.trim() === defaultMemberTerms(club.name).trim() ? '' : text)}
+                    onClick={() => save.mutate(text.trim() === baseMemberTerms(club).trim() ? '' : text)}
                     className="min-h-11 rounded-xl bg-aka px-5 font-display text-xs uppercase tracking-wide text-shiro disabled:opacity-60"
                   >
                     {save.isPending ? '...' : t('admin.terms.save')}
