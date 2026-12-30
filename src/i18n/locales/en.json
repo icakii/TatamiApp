@@ -225,8 +225,11 @@
       "note": "Note",
       "notePlaceholder": "e.g. \"one size up, growing fast\"",
       "error": "The reservation was not sent. Try again.",
-      "pay": "The coach sees the reservation with height and age. You pay and pick it up at the hall."
-    }
+      "pay": "The coach sees the reservation with height and age. You pay and pick it up at the hall.",
+      "payLater": "The coach sees the order with height and weight and will message you the price. You pay and pick it up at the hall."
+    },
+    "ordered": "Ordered",
+    "ownBody": "Pick an item and order it. The coach sees the order with the height and weight from the profile and will message you the price."
   },
   "auth": {
     "navLink": "Log in",
@@ -257,7 +260,8 @@
     "schedule": "Schedule",
     "competitions": "Events & exams",
     "payments": "Payments",
-    "profile": "Profile"
+    "profile": "Profile",
+    "store": "Equipment"
   },
   "competitions": {
     "title": "Competitions & exams",

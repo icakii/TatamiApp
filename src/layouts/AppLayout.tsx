@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation, useOutlet } from 'react-router-dom'
-import { CalendarIcon, HomeIcon, TrophyIcon, UserIcon, WalletIcon } from '../components/app/TabIcons'
+import { BagIcon, CalendarIcon, HomeIcon, TrophyIcon, UserIcon, WalletIcon } from '../components/app/TabIcons'
 import { KanjiBackdrop } from '../components/KanjiBackdrop'
 import { ViewAsBanner } from '../components/ViewAsBanner'
 import { ClubLogo } from '../components/ClubLogo'
@@ -17,6 +17,8 @@ const TABS: { to: string; end: boolean; key: string; icon: ReactNode }[] = [
   { to: '/payments', end: false, key: 'payments', icon: <WalletIcon /> },
   { to: '/profile', end: false, key: 'profile', icon: <UserIcon /> },
 ]
+// Only for clubs with the store option on; sits before the profile.
+const STORE_TAB = { to: '/store', end: false, key: 'store', icon: <BagIcon /> }
 
 export function AppLayout() {
   const { t } = useTranslation()
@@ -26,6 +28,7 @@ export function AppLayout() {
   const { data: club } = useClub()
   // The store is a catalogue: on a computer the products sit side by side.
   const wide = location.pathname.endsWith('/store') ? 'lg:max-w-5xl' : ''
+  const tabs = club?.store_enabled ? [...TABS.slice(0, -1), STORE_TAB, ...TABS.slice(-1)] : TABS
 
   return (
     <div className="relative flex min-h-screen flex-col pb-28">
@@ -66,7 +69,7 @@ export function AppLayout() {
           shared layoutId rather than jumping. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         <div className="mx-auto flex max-w-md items-stretch rounded-2xl border border-ink/10 bg-shiro/95 p-1.5 shadow-[0_18px_40px_-16px_rgba(31,27,22,0.45)]">
-          {TABS.map((tab) => (
+          {tabs.map((tab) => (
             <NavLink key={tab.key} to={path(tab.to)} end={tab.end} className="relative flex-1">
               {({ isActive }) => (
                 <span

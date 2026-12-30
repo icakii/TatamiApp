@@ -59,7 +59,7 @@ function ReservationCard({ r, clubId }: { r: StaffReservation; clubId: string })
             {r.size && <span className="ml-2 rounded-md bg-ink px-2 py-0.5 text-sm text-shiro">{r.size}</span>}
           </p>
           <p className="text-sm text-muted">
-            {(r.price_cents / 100).toFixed(2)} € · {new Date(r.created_at).toLocaleDateString(i18n.resolvedLanguage)}
+            {r.price_cents > 0 && `${(r.price_cents / 100).toFixed(2)} € · `}{new Date(r.created_at).toLocaleDateString(i18n.resolvedLanguage)}
           </p>
         </div>
         <Pill tone={TONE[r.status]}>{t(`admin.reservations.status.${r.status}`)}</Pill>

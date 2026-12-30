@@ -32,7 +32,7 @@ export function MyReservationsCard({ memberId }: { memberId: string }) {
                   {r.item_name}
                   {r.size && ` · ${r.size}`}
                 </p>
-                <p className="text-xs text-muted">{(r.price_cents / 100).toFixed(2)} €</p>
+                {r.price_cents > 0 && <p className="text-xs text-muted">{(r.price_cents / 100).toFixed(2)} €</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Pill tone={TONE[r.status]}>{t(`store.mine.status.${r.status}`)}</Pill>

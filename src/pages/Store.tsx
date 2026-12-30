@@ -5,7 +5,8 @@ import { MyReservationsCard } from '../components/app/MyReservationsCard'
 import { PageHeader } from '../components/app/ui'
 import { clubAsset, useClub } from '../hooks/useClub'
 import { useMember, type Member } from '../hooks/useMember'
-import { useReserve } from '../hooks/useReservations'
+import { useMyReservations, useReserve } from '../hooks/useReservations'
+import { useStoreCatalog, type CatalogItem } from '../hooks/useStoreCatalog'
 import { Reveal } from '../components/Section'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
@@ -279,25 +280,35 @@ function ProductCard({
 const fieldClass =
   'mt-1 min-h-11 w-full rounded-xl border border-ink/15 bg-kuro px-3 text-ink outline-none transition-colors focus:border-aka-text'
 
+// What is being ordered: an example product (price, size, drawing) or a
+// line of the club's own list (name only, sometimes a choice).
+interface Order {
+  key: string
+  name: string
+  price: number | null
+  size?: string
+  options?: string[]
+  art?: ReactNode
+  bg?: string
+}
+
 // The child's measurements go with the reservation so the coach brings the
 // right size; prefilled from what we have on file.
 function ReserveSheet({
-  item,
-  size,
+  order,
   member,
   onDone,
   onClose,
 }: {
-  item: Item
-  size: string | undefined
+  order: Order
   member: Member
   onDone: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const brand = useBrand()
   const { data: club } = useClub()
   const reserve = useReserve(club?.id, member.id)
+  const [choice, setChoice] = useState(order.size ?? order.options?.[0])
   const [height, setHeight] = useState(member.height_cm ? String(member.height_cm) : '')
   const [weight, setWeight] = useState(member.weight_kg ? String(member.weight_kg) : '')
   const [note, setNote] = useState('')
@@ -309,10 +320,10 @@ function ReserveSheet({
     setError(false)
     try {
       await reserve.mutateAsync({
-        item_key: item.key,
-        item_name: t(`store.items.${item.key}.name`),
-        size: size ?? null,
-        price_cents: item.price * 100,
+        item_key: order.key,
+        item_name: order.name,
+        size: choice ?? null,
+        price_cents: (order.price ?? 0) * 100,
         height_cm: height ? Number(height) : null,
         weight_kg: weight ? Number(weight) : null,
         note: note.trim() || null,
@@ -343,16 +354,34 @@ function ReserveSheet({
         className="w-full max-w-md rounded-t-3xl bg-shiro p-6 shadow-2xl sm:rounded-3xl"
       >
         <div className="flex items-center gap-4">
-          <div className={`h-20 w-20 shrink-0 rounded-2xl bg-linear-to-br p-2 ${item.bg}`}>{item.art(brand)}</div>
+          {order.art && <div className={`h-20 w-20 shrink-0 rounded-2xl bg-linear-to-br p-2 ${order.bg}`}>{order.art}</div>}
           <div className="min-w-0">
-            <p className="font-display text-xl font-semibold uppercase tracking-wide text-ink">
-              {t(`store.items.${item.key}.name`)}
-            </p>
-            <p className="font-display text-aka-text">
-              {item.price} €{size && <span className="ml-2 rounded-md bg-ink px-2 py-0.5 text-sm text-shiro">{size}</span>}
-            </p>
+            <p className="font-display text-xl font-semibold uppercase tracking-wide text-ink">{order.name}</p>
+            {(order.price != null || order.size) && (
+              <p className="font-display text-aka-text">
+                {order.price != null && `${order.price} €`}
+                {order.size && <span className="ml-2 rounded-md bg-ink px-2 py-0.5 text-sm text-shiro">{order.size}</span>}
+              </p>
+            )}
           </div>
         </div>
+
+        {order.options && (
+          <div className="mt-4 flex flex-wrap gap-2" role="radiogroup">
+            {order.options.map((o) => (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={choice === o}
+                onClick={() => setChoice(o)}
+                className={`min-h-11 rounded-xl px-4 font-display text-sm uppercase tracking-wide ${choice === o ? 'bg-ink text-shiro' : 'border border-ink/15 text-muted'}`}
+              >
+                {o}
+              </button>
+            ))}
+          </div>
+        )}
 
         <p className="mt-5 text-sm text-muted">
           {t('store.sheet.for', { name: member.full_name })}
@@ -373,7 +402,7 @@ function ReserveSheet({
           <input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('store.sheet.notePlaceholder')} className={fieldClass} />
         </label>
         {error && <p className="mt-3 rounded-xl bg-aka/10 px-4 py-3 text-sm text-aka-text">{t('store.sheet.error')}</p>}
-        <p className="mt-4 text-xs text-muted">{t('store.sheet.pay')}</p>
+        <p className="mt-4 text-xs text-muted">{t(order.price != null ? 'store.sheet.pay' : 'store.sheet.payLater')}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button type="button" onClick={onClose} className="min-h-12 rounded-xl border border-ink/15 font-display text-sm uppercase tracking-wide text-muted">
             {t('admin.edit.cancel')}
@@ -391,15 +420,48 @@ function ReserveSheet({
   )
 }
 
-// A tab of the app now (signed in, member of the club), so no login detour.
-// The catalogue is still the example one; it moves to the database next.
+// The club's own list: one row per article, tap to order. No drawings.
+function CatalogList({ items, ordered, onOrder }: { items: CatalogItem[]; ordered: Set<string>; onOrder: (item: CatalogItem) => void }) {
+  const { t } = useTranslation()
+  return (
+    <ul className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-3xl border border-ink/10 bg-shiro/95 lg:max-w-2xl">
+      {items.map((item) => {
+        // With a choice (blue or red) the same article can be ordered twice.
+        const done = ordered.has(item.key) && !item.options
+        return (
+          <li key={item.key} className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="font-display text-base font-semibold uppercase leading-snug tracking-wide text-ink">{item.name}</p>
+              {item.options && <p className="text-xs text-muted">{item.options.join(' / ')}</p>}
+            </div>
+            <button
+              type="button"
+              disabled={done}
+              onClick={() => onOrder(item)}
+              className={`min-h-11 shrink-0 rounded-xl px-4 font-display text-xs uppercase tracking-wide text-shiro ${done ? 'bg-jade' : 'bg-ink hover:bg-aka'}`}
+            >
+              {done ? `✓ ${t('store.ordered')}` : t('store.reserve')}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+// A tab of the app (signed in, member of the club), so no login detour.
+// A club with its own list shows that; the others see the example catalogue.
 export function Store() {
   const { t } = useTranslation()
   const { data: club } = useClub()
   const { data: member } = useMember(club?.id)
-  const [pending, setPending] = useState<{ item: Item; size: string | undefined } | null>(null)
+  const { data: catalog } = useStoreCatalog(club?.id)
+  const { data: mine } = useMyReservations(member?.id)
+  const [pending, setPending] = useState<Order | null>(null)
   const [reserved, setReserved] = useState<Set<string>>(new Set())
   const brand = useBrand()
+  const own = club?.store_enabled ? catalog : null
+  const open = new Set((mine ?? []).filter((r) => r.status === 'new' || r.status === 'ready').map((r) => r.item_key))
 
   function onReserve(item: Item, size: string | undefined) {
     // Without the option the page is just a catalogue example.
@@ -407,33 +469,37 @@ export function Store() {
       setReserved((s) => new Set(s).add(item.key))
       return
     }
-    if (member) setPending({ item, size })
+    if (member) setPending({ key: item.key, name: t(`store.items.${item.key}.name`), price: item.price, size, art: item.art(brand), bg: item.bg })
   }
 
   return (
     <div className="px-5 pb-6 pt-5">
       <PageHeader kanji="店" title={t('store.title')} tone="bg-aka" />
-      <p className="mt-2 text-sm text-muted">{t('store.body')}</p>
-      <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:gap-6">
-        {ITEMS.filter((it) => !club?.store_items || club.store_items.includes(it.key)).map((item, i) => (
-          <ProductCard key={item.key} brand={brand} item={item} index={i} reserved={reserved.has(item.key)} onReserve={onReserve} />
-        ))}
-      </div>
+      <p className="mt-2 text-sm text-muted">{t(own ? 'store.ownBody' : 'store.body')}</p>
+      {own ? (
+        <CatalogList items={own} ordered={open} onOrder={(item) => member && setPending({ key: item.key, name: item.name, price: null, options: item.options })} />
+      ) : (
+        <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:gap-6">
+          {ITEMS.filter((it) => !club?.store_items || club.store_items.includes(it.key)).map((item, i) => (
+            <ProductCard key={item.key} brand={brand} item={item} index={i} reserved={reserved.has(item.key)} onReserve={onReserve} />
+          ))}
+        </div>
+      )}
       {club?.store_enabled && member && (
         <div className="mt-6 lg:max-w-md">
           <MyReservationsCard memberId={member.id} />
         </div>
       )}
-      <p className="mt-6 text-center text-sm text-muted-2">{t('store.note')}</p>
+      {!own && <p className="mt-6 text-center text-sm text-muted-2">{t('store.note')}</p>}
       <AnimatePresence>
         {pending && member && (
           <ReserveSheet
-            item={pending.item}
-            size={pending.size}
+            key={pending.key}
+            order={pending}
             member={member}
             onClose={() => setPending(null)}
             onDone={() => {
-              setReserved((s) => new Set(s).add(pending.item.key))
+              setReserved((s) => new Set(s).add(pending.key))
               setPending(null)
             }}
           />
